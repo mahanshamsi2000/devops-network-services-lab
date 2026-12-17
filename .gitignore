@@ -1,0 +1,9 @@
+# Secrets and private material
+*.key
+*.pem
+.env
+# Delivery artifacts
+*.zip
+# editor / OS noise
+*/swp
+.DS_Store
