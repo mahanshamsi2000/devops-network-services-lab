@@ -1,0 +1,149 @@
+==============================================================================
+ Scenario 1 / Q1.1 - Self-Signed SSL Certificate for myapp.local
+==============================================================================
+
+1. PURPOSE
+----------
+Generate an RSA private key and a self-signed X.509 certificate for the domain
+myapp.local, then inspect and validate them. The certificate is used later in
+Q1.3 to run a local HTTPS server on port 8443.
+
+Environment: Ubuntu 22.04, OpenSSL 3.0.2
+
+2. COMMAND USED
+---------------
+openssl req -x509 -newkey rsa:2048 -nodes \
+  -keyout myapp.key -out myapp.crt -days 365 \
+  -subj "/C=IR/ST=Tehran/L=Tehran/O=MyCompany/CN=myapp.local" \
+  -addext "subjectAltName=DNS:myapp.local,DNS:localhost,IP:127.0.0.1"
+chmod 600 myapp.key
+
+Flag-by-flag explanation:
+  req              Certificate request / certificate generation utility.
+  -x509            Output a finished, self-signed certificate instead of a CSR
+                   (Certificate Signing Request). Without it, openssl would
+                   produce a request that must be sent to a CA for signing.
+  -newkey rsa:2048 Generate a new 2048-bit RSA private key together with the
+                   certificate in a single step.
+  -nodes           "No DES": do not encrypt the private key with a passphrase.
+                   Needed so a service can start unattended. See section 7.
+  -keyout / -out   Output files for the private key and the certificate.
+  -days 365        Validity period of the certificate (one year).
+  -subj            Subject Distinguished Name, given non-interactively:
+                   C=country, ST=state, L=locality, O=organization,
+                   CN=common name.
+  -addext          Adds an X.509v3 extension. Here: Subject Alternative Name.
+  chmod 600        Only the owner may read/write the private key.
+
+Deliberate improvement over the exercise hint: SAN (Subject Alternative Name).
+The hint only sets CN. Modern TLS clients (Chrome, and curl/OpenSSL 3 hostname
+checks) match the hostname against SAN and ignore CN when a SAN is present or
+required. A CN-only certificate fails strict hostname verification even when
+the certificate is trusted. SAN also lets one certificate cover several names:
+myapp.local, localhost and the IP 127.0.0.1 (needed for testing in Q1.3).
+
+3. CERTIFICATE INSPECTION
+-------------------------
+Command: openssl x509 -in certs/myapp.crt -noout -subject -issuer -dates \
+                      -serial -fingerprint -sha256 -ext subjectAltName,basicConstraints
+
+subject=C = IR, ST = Tehran, L = Tehran, O = MyCompany, CN = myapp.local
+issuer=C = IR, ST = Tehran, L = Tehran, O = MyCompany, CN = myapp.local
+notBefore=Dec 24 20:32:16 2026 GMT
+notAfter=Dec 24 20:32:16 2027 GMT
+serial=0C555BEC7126B8B4389A30E118D2E08B169C29FE
+sha256 Fingerprint=8A:81:D9:05:07:E1:6A:09:61:C0:37:12:3B:0F:99:FB:E9:2C:AA:54:C2:E2:AD:D8:18:9A:82:B8:B1:1D:8E:7F
+X509v3 Basic Constraints: critical
+    CA:TRUE
+X509v3 Subject Alternative Name: 
+    DNS:myapp.local, DNS:localhost, IP Address:127.0.0.1
+
+What this tells us:
+  * Validity: Not Before / Not After are exactly 365 days apart, matching
+    -days 365. After "Not After" every client will reject the certificate,
+    which is why certificate expiry monitoring matters in production.
+  * Subject == Issuer: the certificate was signed by its own key. This is the
+    definition of "self-signed". No third party vouches for the identity.
+  * Subject Alternative Name lists the three names the certificate is valid
+    for (myapp.local, localhost, 127.0.0.1).
+  * Basic Constraints "CA:TRUE": OpenSSL marks a self-signed certificate
+    generated with "req -x509" as a CA by default. This is acceptable for a lab
+    (it lets us trust it directly with --cacert), but in production a server
+    certificate must be CA:FALSE, otherwise anyone holding the key could sign
+    further certificates. A stricter lab version would add:
+      -addext "basicConstraints=critical,CA:FALSE"
+  * Full dump is available with: openssl x509 -in myapp.crt -text -noout
+
+4. PRIVATE KEY CHECK
+--------------------
+Command: openssl rsa -in certs/myapp.key -check -noout
+
+RSA key ok
+
+"RSA key ok" means the key's mathematical structure (primes p and q, modulus,
+exponents) is consistent and the file is not corrupted.
+
+5. KEY / CERTIFICATE MATCH VERIFICATION
+---------------------------------------
+A common production error is installing a certificate with the wrong private
+key. The certificate contains the public key; the private key must belong to
+the same pair. Both share the same RSA modulus, so comparing a hash of the
+modulus proves they match.
+
+Commands:
+  openssl x509 -in certs/myapp.crt -noout -modulus | openssl md5
+  openssl rsa  -in certs/myapp.key -noout -modulus | openssl md5
+
+certificate modulus hash: MD5(stdin)= 07786606e1f89336dd0538ac690002ab
+private key modulus hash: MD5(stdin)= 07786606e1f89336dd0538ac690002ab
+
+Identical hashes = the key and the certificate are a matching pair.
+
+6. TRUST AND HOSTNAME VERIFICATION (extra checks)
+-------------------------------------------------
+6.1 Chain validation. A self-signed certificate is its own trust anchor, so it
+    verifies against itself:
+      openssl verify -CAfile certs/myapp.crt certs/myapp.crt
+
+certs/myapp.crt: OK
+
+6.2 Hostname validation (positive and negative test). This proves the SAN
+    works: a correct name is accepted, a wrong name is rejected.
+      openssl verify -CAfile certs/myapp.crt -verify_hostname myapp.local certs/myapp.crt
+      openssl verify -CAfile certs/myapp.crt -verify_hostname evil.example.com certs/myapp.crt
+
+--- hostname: myapp.local (expected: OK) ---
+certs/myapp.crt: OK
+--- hostname: evil.example.com (expected: FAIL) ---
+C = IR, ST = Tehran, L = Tehran, O = MyCompany, CN = myapp.local
+error 62 at 0 depth lookup: hostname mismatch
+error certs/myapp.crt: verification failed
+
+6.3 Expiry check. "-checkend N" succeeds if the certificate is still valid N
+    seconds from now (2592000 s = 30 days):
+      openssl x509 -in certs/myapp.crt -noout -checkend 2592000
+
+Certificate will not expire
+
+7. SECURITY NOTES
+-----------------
+  * -nodes (unencrypted key): acceptable here so the demo server can start
+    without a human typing a passphrase. In production the key should be
+    protected with strict permissions (chmod 600, dedicated service user), or
+    better, stored in a secrets manager / HSM / KMS (Vault, AWS KMS, ...).
+    Anyone who obtains the key can impersonate the server.
+  * Never commit private keys to version control. In the GitHub repository
+    *.key is excluded via .gitignore. The key is shipped only in the course
+    submission archive because the exercise requires it. This key is for
+    training only and protects nothing real.
+  * Why browsers warn about self-signed certificates: browsers trust only
+    certificates chained to a CA in their trust store (Mozilla/OS root
+    programs). A self-signed certificate has no such chain, so the client cannot
+    verify the server's identity and shows a warning, even though the traffic
+    would still be encrypted. Encryption without authentication is vulnerable
+    to man-in-the-middle attacks.
+  * RSA 2048 with SHA-256 signature is the accepted baseline. For new
+    deployments ECDSA (P-256) or Ed25519 keys are smaller and faster.
+  * Validity: public CAs now issue short-lived certificates (90 days or less,
+    e.g. Let's Encrypt) to limit the damage of key compromise and to force
+    automation of renewal.
