@@ -85,3 +85,11 @@ Format: `[Question] What was added, why it matters, where to find it`
 ### [Q1.4] Best practices tied to lab evidence
 - **What:** Ten practices instead of the required five; each one points to the file/test in this repo that demonstrates it. Added a Mermaid TLS 1.3 handshake diagram and a "What HTTPS does not do" section.
 - **Why:** Shows applied understanding instead of a generic article, and honest limits of the technology.
+
+### [Q1.4] Reproducibility without the private key
+- **What:** `extras/generate_certs.sh` recreates key + certificate after a fresh clone. Refuses to overwrite an existing key without `--force`; `umask 077` so the key is never world-readable, even briefly.
+- **Why:** The key is intentionally not in Git; anyone (e.g. a reviewer) can still reproduce the whole scenario.
+
+### [Q1.4] Live proof: HTTP leaks, HTTPS does not
+- **What:** `extras/sniff_http_vs_https.sh` sends the same fake login to an HTTP and an HTTPS server on loopback, captures with `tcpdump` and counts occurrences of the password in each capture. Result in `extras/http_vs_https_capture.txt`.
+- **Why:** Turns the theory in section 4 of `ssl_best_practices.md` into measured evidence. The same technique will be reused to show FTP's plain-text password in Scenario 2.
