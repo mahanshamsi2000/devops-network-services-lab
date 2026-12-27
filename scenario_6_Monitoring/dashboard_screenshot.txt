@@ -1,0 +1,61 @@
+NETWORK MONITORING DASHBOARD - SAMPLE OUTPUT
+============================================
+
+Host: mahan-virtual-machine
+Snapshot time: 2026-12-27 17:46:10
+Refresh interval: 10 seconds
+
+1. NETWORK INTERFACES AND IP ADDRESSES
+--------------------------------------
+lo       UNKNOWN   127.0.0.1/8
+ens33    UP        192.168.75.138/24
+docker0  DOWN      172.17.0.1/16
+
+2. ACTIVE CONNECTIONS
+---------------------
+Active TCP/UDP sockets: 2
+
+Observed:
+- UDP DHCP socket: 192.168.75.138:68 -> 192.168.75.254:67
+- TCP CLOSE-WAIT: 192.168.75.138:60942 -> 91.189.91.81:80
+
+3. LISTENING PORTS
+------------------
+Service              Port       Protocol
+systemd-resolved     53         TCP/UDP (local stub)
+BIND9 (named)        53         TCP/UDP (localhost)
+SSH                  22         TCP
+Nginx                80         TCP
+vsftpd               21         TCP (localhost)
+containerd           39651      TCP (localhost)
+CUPS                 631        TCP (localhost)
+Avahi                5353       UDP
+
+Note: BIND may show multiple sockets for the same service and port.
+
+4. DNS CONFIGURATION
+--------------------
+ens33 DNS server: 192.168.75.2
+Local resolver:   127.0.0.53
+
+5. LATEST 5 SYSTEM LOG ENTRIES
+------------------------------
+The dashboard displayed the five latest entries from /var/log/syslog.
+They included GNOME messages, a CRON event, and a NetworkManager
+DHCP lease event for ens33 (192.168.75.138).
+
+OUTPUT EXPLANATION
+------------------
+- Network interfaces: Shows interface names, operational states,
+  and assigned IP addresses.
+- Active connections: Counts TCP/UDP sockets and displays a sample.
+- Listening ports: Shows services accepting incoming connections,
+  including protocol, local port, and process information.
+- DNS configuration: Displays configured DNS servers and the local
+  systemd-resolved stub address.
+- Latest log entries: Displays the five most recent system log
+  records to help identify recent system and network events.
+
+The dashboard refreshes every 10 seconds and can be stopped with
+Ctrl+C. This file records a real sample from the lab environment;
+values may change between refreshes.

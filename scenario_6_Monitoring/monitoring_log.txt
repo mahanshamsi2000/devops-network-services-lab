@@ -1,0 +1,32 @@
+==================================================
+Timestamp: 2026-12-27 17:35:37
+Interface: ens33
+Download rate: 0.00 Mbps
+Upload rate: 0.00 Mbps
+RX bytes: 812384488
+TX bytes: 7956515
+Active TCP/UDP sockets: 2
+Top 5 observed remote IPs:
+No remote IP traffic observed
+==================================================
+Timestamp: 2026-12-27 17:36:46
+Interface: ens33
+Download rate: 0.00 Mbps
+Upload rate: 0.00 Mbps
+RX bytes: 812384965
+TX bytes: 7956939
+Active TCP/UDP sockets: 3
+Top 5 observed remote IPs:
+No remote IP traffic observed
+==================================================
+Timestamp: 2026-12-27 17:37:33
+Interface: ens33
+Download rate: 3.22 Mbps
+Upload rate: 0.04 Mbps
+RX bytes: 814394647
+TX bytes: 7979017
+Active TCP/UDP sockets: 3
+Top 5 observed remote IPs:
+104.16.123.96
+192.168.75.2
+4.163.8.144
