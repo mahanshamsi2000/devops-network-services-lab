@@ -28,6 +28,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
     server_version = "LabHTTPS/1.0"
 
     def do_GET(self):
+        self._respond(send_body=True)
+
+    def do_HEAD(self):
+        # Same status and headers as GET, but no body (RFC 9110).
+        self._respond(send_body=False)
+
+    def _respond(self, send_body):
         # self.connection is the SSLSocket, so we can report TLS details.
         tls_version = self.connection.version()
         cipher = self.connection.cipher()[0]
@@ -48,7 +55,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Strict-Transport-Security", "max-age=31536000")
         self.end_headers()
-        self.wfile.write(data)
+        if send_body:
+            self.wfile.write(data)
 
 
 def parse_args():

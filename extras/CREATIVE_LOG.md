@@ -65,3 +65,11 @@ Format: `[Question] What was added, why it matters, where to find it`
 ### [Q1.3] Real certificate verification instead of `curl -k`
 - **What:** Tests use `--cacert`, `--resolve` (hostname spoofing without editing /etc/hosts), a wrong-hostname negative test, and a TLS 1.1 rejection test.
 - **Why:** `-k` disables authentication; the tests prove that verification, SAN and the TLS floor actually work.
+
+### [Q1.3] HEAD support bug found by testing
+- **What:** `curl -I` returned `501 Unsupported method ('HEAD')` because the handler only had `do_GET`. Added `do_HEAD` sharing one `_respond()` (same headers, no body).
+- **Why:** The response-header check (HSTS) was impossible before; found only because the test output was read, not just run.
+
+### [Q1.3] Proving the TLS floor
+- **What:** `openssl s_client -tls1_1 -cipher 'DEFAULT:@SECLEVEL=0'` shows the server's `alert protocol version`; a TLS 1.2 control connection succeeds.
+- **Why:** `curl --tls-max 1.1` failing could be caused by the client's own security level and would not prove server behaviour.

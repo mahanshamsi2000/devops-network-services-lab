@@ -1,4 +1,4 @@
-HTTPS server test - Q1.3   (2026-12-27 14:01:16)
+HTTPS server test - Q1.3   (2026-12-27 14:06:57)
 Server: python3 https_server.py  (localhost:8443, certs/myapp.crt)
 
 ### 1. Exercise hint: curl -k (verification disabled)
@@ -26,10 +26,13 @@ $ curl -s https://localhost:8443/
 $ curl -s --cacert certs/myapp.crt --resolve evil.example.com:8443:127.0.0.1 https://evil.example.com:8443/
 [exit code: 60]
 
-### 6. NEGATIVE: TLS 1.1 is refused (server minimum is 1.2)
-
-$ curl -s --tls-max 1.1 --cacert certs/myapp.crt https://localhost:8443/
-[exit code: 35]
+### 6. NEGATIVE: TLS 1.1 is refused by the SERVER (minimum is 1.2)
+$ openssl s_client -connect localhost:8443 -tls1_1 -cipher 'DEFAULT:@SECLEVEL=0'
+400706D83F780000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:../ssl/record/rec_layer_s3.c:1593:SSL alert number 70
+    Protocol  : TLSv1.1
+$ openssl s_client -connect localhost:8443 -tls1_2 -CAfile certs/myapp.crt   (control: must work)
+    Protocol  : TLSv1.2
+    Verify return code: 0 (ok)
 
 ### 7. Handshake details with openssl s_client
 $ openssl s_client -connect localhost:8443 -CAfile certs/myapp.crt (filtered)
@@ -40,24 +43,41 @@ Verify return code: 0 (ok)
     Protocol  : TLSv1.3
     Verify return code: 0 (ok)
 
-### Response headers
+### 8. Response headers (HEAD request, includes HSTS)
 
 $ curl -sI --cacert certs/myapp.crt https://localhost:8443/
-HTTP/1.0 501 Unsupported method ('HEAD')
+HTTP/1.0 200 OK
 Server: LabHTTPS/1.0 Python/3.10.12
-Date: Sun, 27 Dec 2026 19:01:16 GMT
-Connection: close
-Content-Type: text/html;charset=utf-8
-Content-Length: 497
+Date: Sun, 27 Dec 2026 19:06:57 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 116
+Strict-Transport-Security: max-age=31536000
 
+
+### 9. 404 handling
+
+$ curl -s -o /dev/null -w HTTP %{http_code}\n --cacert certs/myapp.crt https://localhost:8443/nope
+HTTP 404
 
 === Interpretation ===
 * Tests 1-3: the server works; with --cacert the certificate and the hostname
   are really verified (localhost and myapp.local are in the SAN).
-* Test 4: without our certificate as trust anchor curl refuses the connection:
-  a self-signed certificate is not trusted by default. -k hides this problem.
+* Test 4: without our certificate as trust anchor curl refuses the connection
+  (exit 60): a self-signed certificate is not trusted by default. -k hides this.
 * Test 5: a name that is not in the SAN is rejected even though the
   certificate itself is trusted (hostname verification).
-* Test 6: SSLContext.minimum_version = TLS 1.2 blocks obsolete protocols.
-* Test 7: shows the negotiated TLS version and cipher.
-* Strict-Transport-Security tells browsers to use HTTPS only for this host.
+* Test 6: the client really offered TLS 1.1 (SECLEVEL=0 lowers the CLIENT-side
+  restriction) and the server answered with "alert protocol version", so
+  SSLContext.minimum_version = TLS 1.2 works. The TLS 1.2 control succeeds.
+  Note: a plain "curl --tls-max 1.1" would also fail, but that alone would not
+  prove the server's behaviour, because the local OpenSSL may refuse TLS 1.1
+  before sending anything.
+* Test 7: negotiated TLS version/cipher and successful verification.
+* Test 8: HEAD is implemented (a first version returned 501 - found while
+  testing and fixed). Strict-Transport-Security tells browsers to use HTTPS
+  only for this host.
+* Test 9: unknown paths return a proper 404.
+
+Note: the command line printed in test 9 lost its shell quoting because the
+test harness echoes arguments with "$*". The real command used was:
+  curl -s -o /dev/null -w 'HTTP %{http_code}\n' --cacert certs/myapp.crt https://localhost:8443/nope
