@@ -104,3 +104,10 @@ Format: `[Question] What was added, why it matters, where to find it`
 - **What:** Generated both key types, compared sizes, converted the public key to OpenSSH/RFC4716/PEM, and proved passwordless login with `PasswordAuthentication=no` plus `ssh -v` evidence.
 - **Why:** Shows why ed25519 is preferred and proves the login used the key, not a password.
 - **Note:** the exercise says `~/ssh/config`; the correct path is `~/.ssh/config`. The sample config uses generic values so no personal data is published.
+
+---
+## Tagging convention (added later)
+Each entry below may carry `Instructor-facing: yes/no`. "yes" = worth mentioning to the instructor
+(it affects correctness, understanding or documentation quality of a graded item).
+Already instructor-facing: Q1.1 SAN + hostname tests, Q1.2 negative tests, Q1.3 SSLContext/HEAD/TLS-floor proof,
+Q1.4 evidence-linked best practices, Q5.1 key comparison and `~/.ssh/config` path correction.
