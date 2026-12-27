@@ -93,3 +93,7 @@ Format: `[Question] What was added, why it matters, where to find it`
 ### [Q1.4] Live proof: HTTP leaks, HTTPS does not
 - **What:** `extras/sniff_http_vs_https.sh` sends the same fake login to an HTTP and an HTTPS server on loopback, captures with `tcpdump` and counts occurrences of the password in each capture. Result in `extras/http_vs_https_capture.txt`.
 - **Why:** Turns the theory in section 4 of `ssl_best_practices.md` into measured evidence. The same technique will be reused to show FTP's plain-text password in Scenario 2.
+
+### [Extras] Lesson: background processes and timeouts
+- **What:** A `| tee ... &` change broke `$!` handling and the script hung; reverted it, silenced SC2024 with a documented `shellcheck disable`, and added `curl --max-time 5` and `timeout` when testing.
+- **Why:** Scripts that start background processes must never wait forever; every network call needs a timeout, and every change must be re-run, not only linted.
