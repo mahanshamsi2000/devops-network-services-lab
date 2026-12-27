@@ -25,7 +25,9 @@ done
 [[ -f "${SSL_DIR}/certs/myapp.key" ]] || { echo "ERROR: run extras/generate_certs.sh first." >&2; exit 1; }
 
 cleanup() {
-  for p in "${PIDS[@]:-}"; do [[ -n "$p" ]] && kill "$p" 2> /dev/null || true; done
+  for p in "${PIDS[@]:-}"; do
+    if [[ -n "$p" ]]; then kill "$p" 2> /dev/null || true; fi
+  done
   sudo pkill -f "tcpdump -i lo -l -A" 2> /dev/null || true
   rm -rf "$WORK"
 }
@@ -43,10 +45,13 @@ sleep 1
 capture() {   # capture <label> <port> <url> [curl args...]
   local label="$1" port="$2" url="$3"; shift 3
   local pcap_txt="${WORK}/${label}.txt"
+  # The redirect is opened by this (unprivileged) shell on purpose: the file lives in our
+  # own mktemp directory, so sudo is only needed for tcpdump itself.
+  # shellcheck disable=SC2024
   sudo tcpdump -i lo -l -A -nn "tcp port ${port}" > "$pcap_txt" 2> /dev/null &
   local tp=$!
   sleep 1
-  curl -s -o /dev/null "$@" -d "username=alice&password=${SECRET}" "$url" || true
+  curl -s -o /dev/null --max-time 5 "$@" -d "username=alice&password=${SECRET}" "$url" || true
   sleep 1
   sudo kill "$tp" 2> /dev/null || true
   wait "$tp" 2> /dev/null || true
