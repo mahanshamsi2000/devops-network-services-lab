@@ -1,0 +1,34 @@
+HTTPS test report
+Target:    google.com
+Generated: 2026-12-24 15:50:29 EST
+
+==== 1. HTTPS request (curl) ====
+HTTP status:    301
+Remote IP:      142.250.109.139
+TLS handshake:  0.724768s
+Total time:     0.919399s
+SSL verify:     0 (0 = certificate verified OK)
+
+==== 2. Certificate chain (openssl s_client) ====
+ 0 s:CN = *.google.com
+   i:C = US, O = Google Trust Services, CN = WR2
+Verify return code: 0 (ok)
+
+==== 3. TLS version and cipher ====
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Support check:
+  tls1_2: supported
+  tls1_3: supported
+
+==== 4. Certificate validity ====
+subject=CN = *.google.com
+issuer=C = US, O = Google Trust Services, CN = WR2
+notBefore=Nov 30 08:34:09 2026 GMT
+notAfter=Feb 22 08:34:08 2027 GMT
+Days until expiry: 59
+STATUS: OK
+
+==== 5. Negative tests (failures are EXPECTED here) ====
+expired.badssl.com: certificate REJECTED as expected (curl exit 60)
+self-signed.badssl.com: certificate REJECTED as expected (curl exit 60)
+Same site with -k (verification disabled) returns: 200

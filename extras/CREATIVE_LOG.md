@@ -37,3 +37,15 @@ Format: `[Question] What was added, why it matters, where to find it`
 - `LNAME` variable used only in the working environment; delivered scripts use `SCRIPT_DIR` and do not depend on it.
 - SSH key authentication for GitHub (ed25519, configured in `~/.ssh/config`).
 - Small, meaningful commits per question (Conventional Commits style).
+
+### [Q1.2] Parameterised, defensive script
+- **What:** `test_https.sh [hostname]` with default `google.com`; `set -euo pipefail`, tool checks, `SCRIPT_DIR`-relative report path, `shellcheck` clean.
+- **Why:** Reusable on any host (also on our own server in Q1.3) and runnable from any directory on the instructor's machine.
+
+### [Q1.2] Negative tests with expired and self-signed sites
+- **What:** Checks `expired.badssl.com` and `self-signed.badssl.com`; expects curl exit code 60 and shows that `-k` bypasses verification (HTTP 200).
+- **Why:** Proves the verification logic detects failures and shows why `-k` is dangerous.
+
+### [Q1.2] Expiry countdown with warning threshold
+- **What:** Computes days until expiry, prints OK / WARNING (<30 days) / EXPIRED.
+- **Why:** Mirrors real certificate-expiry monitoring.
