@@ -117,3 +117,8 @@ Q1.4 evidence-linked best practices, Q5.1 key comparison and `~/.ssh/config` pat
 - **Why:** On one machine `-L` and `-R` are indistinguishable; two hosts prove the direction. Self-cleaning (trap), `ExitOnForwardFailure`, no ports published on the VM.
 - **Also learned:** a transient `apt` "Hash Sum mismatch" during the image build was a network/mirror problem; `apt` refused the corrupt index (a security feature) and a retry fixed it.
 - **Instructor-facing:** yes
+
+### [Q5.3] Live proof of the hardened sshd settings
+- **What:** `extras/sshd_hardening_test.sh` runs sshd with the hardened settings in a disposable container: key login works; password login, root and unknown users are refused; a forwarded connection is refused (`refused local port forward` in the log). The VM's own sshd is never modified; the real config was only validated with `sshd -t`.
+- **Why:** A config that merely parses is not proof it works. Also found: a first version of the forwarding test passed without proving anything (forwarding is only refused when the tunnel is used), so the test was rewritten.
+- **Instructor-facing:** yes

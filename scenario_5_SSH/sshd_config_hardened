@@ -1,0 +1,43 @@
+# Hardened sshd_config (Scenario 5 / Q5.3)
+# Sample for a server. Validate with:  sudo sshd -t -f sshd_config_hardened
+# WARNING: before applying to a real server keep a second SSH session open
+# and make sure your public key is already in authorized_keys.
+
+# --- Network ---
+Port 2222                       # non-default port: reduces log noise, NOT real security
+AddressFamily inet              # IPv4 only (drop if IPv6 is needed)
+#ListenAddress 192.168.1.10     # bind to one interface if the host is multi-homed
+Protocol 2
+
+# --- Authentication ---
+PermitRootLogin no              # no direct root login; use a user + sudo (accountability)
+PasswordAuthentication no       # keys only: removes password brute-force
+PubkeyAuthentication yes
+PermitEmptyPasswords no
+KbdInteractiveAuthentication no # (ChallengeResponseAuthentication on older OpenSSH)
+UsePAM yes
+AuthenticationMethods publickey
+MaxAuthTries 3                  # disconnect after 3 failed attempts per connection
+LoginGraceTime 30               # 30 s to authenticate, then drop
+MaxStartups 10:30:60            # throttle unauthenticated connection floods
+AllowUsers admin deploy         # whitelist: only these users may log in
+StrictModes yes                 # refuse keys if file permissions are too open
+
+# --- Session ---
+ClientAliveInterval 300         # probe idle clients every 5 min
+ClientAliveCountMax 2           # drop after 2 missed probes (about 10 min idle)
+
+# --- Reduce attack surface ---
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding no           # blocks tunnels from Q5.2; enable per-user if needed
+PermitTunnel no
+PermitUserEnvironment no
+DisableForwarding yes
+
+# --- Logging (feeds failed-login monitoring) ---
+SyslogFacility AUTH
+LogLevel VERBOSE                # also logs the key fingerprint used for each login
+
+# --- Banner ---
+Banner /etc/issue.net
