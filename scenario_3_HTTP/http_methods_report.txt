@@ -1,0 +1,77 @@
+HTTP Methods Testing Report
+Date: Sun Dec 27 03:23:10 PM EST 2026
+===================================
+
+Method: GET
+URL: https://jsonplaceholder.typicode.com/posts/1
+Expected Status: 200
+Actual Status: 200
+Result: PASS
+Response Body:
+{
+  "userId": 1,
+  "id": 1,
+  "title": "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
+  "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum\nreprehenderit molestiae ut ut quas totam\nnostrum rerum est autem sunt rem eveniet architecto"
+}
+-----------------------------------
+
+Method: POST
+URL: https://jsonplaceholder.typicode.com/posts
+Expected Status: 201
+Actual Status: 201
+Result: PASS
+Response Body:
+{
+  "title": "DevOps Lab",
+  "body": "HTTP testing",
+  "userId": 1,
+  "id": 101
+}
+-----------------------------------
+
+Method: PUT
+URL: https://jsonplaceholder.typicode.com/posts/1
+Expected Status: 200
+Actual Status: 200
+Result: PASS
+Response Body:
+{
+  "id": 1,
+  "title": "Updated title",
+  "body": "Updated body",
+  "userId": 1
+}
+-----------------------------------
+
+Method: DELETE
+URL: https://jsonplaceholder.typicode.com/posts/1
+Expected Status: 200
+Actual Status: 200
+Result: PASS
+Response Body:
+{}
+-----------------------------------
+
+Method: GET
+URL: https://jsonplaceholder.typicode.com/posts/999999
+Expected Status: 404
+Actual Status: 404
+Result: PASS
+Response Body:
+{}
+-----------------------------------
+
+Method: GET
+URL: http://127.0.0.1:8080/crash
+Expected Status: 500
+Actual Status: 500
+Result: PASS
+Response Body:
+<h1>500 Internal Server Error</h1>
+
+-----------------------------------
+
+===================================
+Total Passed: 6
+Total Failed: 0
