@@ -1,0 +1,61 @@
+NETWORK PERFORMANCE DIAGNOSIS
+==============================
+Date: 2026-12-27 18:21:55
+Interface: ens33
+Route: 8.8.8.8 via 192.168.75.2 dev ens33 src 192.168.75.138 uid 1000
+    cache
+Interface MTU: 1500 bytes
+
+1. LATENCY AND PACKET LOSS
+--------------------------
+
+Target: 1.1.1.1
+Packet loss: 0%
+Average latency: 1.393 ms
+Assessment: No packet loss detected.
+
+Target: 8.8.8.8
+Packet loss: 0%
+Average latency: 3.212 ms
+Assessment: No packet loss detected.
+
+Target: 9.9.9.9
+Packet loss: 0%
+Average latency: 2.577 ms
+Assessment: No packet loss detected.
+
+2. DNS RESOLUTION TIME
+----------------------
+Domain: example.com
+DNS status: NOERROR
+DNS query time: 121 ms
+
+3. MTU CHECK
+------------
+Interface: ens33
+Configured MTU: 1500 bytes
+Testing 1472-byte IPv4 ICMP payload to 8.8.8.8
+Result: 1472-byte payload succeeded.
+Path supports at least 1500 bytes with standard IPv4 headers.
+
+4. POSSIBLE BOTTLENECK ANALYSIS
+------------------------------
+- Packet loss across multiple targets may indicate a local or upstream issue.
+- Loss to only one target may be destination-specific or ICMP filtering.
+- High DNS time with normal IP connectivity may indicate a DNS issue.
+- High latency across all targets may indicate congestion or routing problems.
+- MTU probe failure alone does not prove an MTU problem.
+- Check gateway, routing, firewall and interface errors if problems persist.
+
+5. SUMMARY
+----------
+Interface: ens33
+Interface MTU: 1500 bytes
+Latency targets tested: 3
+DNS domain: example.com
+DNS status: NOERROR
+DNS query time: 121 ms
+MTU destination: 8.8.8.8
+
+Diagnosis is indicative, not definitive.
+ICMP filtering and rate limiting can affect results.
