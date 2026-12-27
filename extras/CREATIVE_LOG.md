@@ -81,3 +81,7 @@ Format: `[Question] What was added, why it matters, where to find it`
 ### [Q1.3] Known cosmetic limitation documented
 - **What:** The command echo in test 9 of `https_server_test.txt` lost its quotes; a note in the file gives the real command.
 - **Why:** Honest documentation beats silently shipping a misleading line.
+
+### [Q1.4] Best practices tied to lab evidence
+- **What:** Ten practices instead of the required five; each one points to the file/test in this repo that demonstrates it. Added a Mermaid TLS 1.3 handshake diagram and a "What HTTPS does not do" section.
+- **Why:** Shows applied understanding instead of a generic article, and honest limits of the technology.
