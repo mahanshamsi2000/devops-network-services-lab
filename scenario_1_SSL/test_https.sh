@@ -53,7 +53,7 @@ main() {
   section "2. Certificate chain (openssl s_client)"
   local sclient
   sclient=$(echo | openssl s_client -servername "$TARGET" -connect "${TARGET}:${PORT}" -showcerts 2> /dev/null)
-  echo "$sclient" | sed -n "/^Certificate chain/,/^---$/p" || true
+  echo "$sclient" | sed -n '/^Certificate chain/,/^---$/p' | grep -E '^Certificate chain|^ *[0-9]+ s:|^ *i:|^ *a:|^ *v:' || true
   echo "$sclient" | grep -E 'Verify return code' || true
 
   section "3. TLS version and cipher"
@@ -97,6 +97,9 @@ interpretation() {
   normal; use "curl -L" to follow redirects.
 * Chain: leaf certificate -> intermediate CA(s) -> root CA in the system trust
   store. "Verify return code: 0 (ok)" means every link was validated.
+  Google's chain here has three levels: leaf (*.google.com) signed by the
+  intermediate WR2, signed by GTS Root R1, which is cross-signed by the older
+  GlobalSign Root CA so that clients with only the older root still trust it.
 * TLS 1.3 negotiated and TLS 1.2 still supported: modern and backward
   compatible. Versions below 1.2 should be disabled.
 * Expiry: short lifetimes (about 90 days) are normal for public CAs and limit

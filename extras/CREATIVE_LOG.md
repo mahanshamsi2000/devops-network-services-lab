@@ -73,3 +73,11 @@ Format: `[Question] What was added, why it matters, where to find it`
 ### [Q1.3] Proving the TLS floor
 - **What:** `openssl s_client -tls1_1 -cipher 'DEFAULT:@SECLEVEL=0'` shows the server's `alert protocol version`; a TLS 1.2 control connection succeeds.
 - **Why:** `curl --tls-max 1.1` failing could be caused by the client's own security level and would not prove server behaviour.
+
+### [Q1.2] Readable certificate chain output
+- **What:** Fixed the `sed` range end (`^---$`) so the whole chain (leaf, intermediate, cross-signed root) is shown, then filtered the output to `s:`/`i:`/`a:`/`v:` lines to drop the base64 PEM blocks. Added an explanation of Google's three-level chain.
+- **Why:** The first fix exposed the full chain but flooded the report with PEM text; a report has to be readable, not just correct.
+
+### [Q1.3] Known cosmetic limitation documented
+- **What:** The command echo in test 9 of `https_server_test.txt` lost its quotes; a note in the file gives the real command.
+- **Why:** Honest documentation beats silently shipping a misleading line.
