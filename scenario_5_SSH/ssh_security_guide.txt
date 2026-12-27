@@ -122,3 +122,6 @@ the server logs "refused local port forward".
 * Behaviour was tested live in a disposable container (extras/sshd_hardening_test.sh):
   key login OK; password, root and unknown users refused; forwarding refused.
   The VM's own sshd configuration was never changed.
+
+Note: sshd -T prints one "allowusers" line per allowed user (admin, deploy);
+together they form the whitelist.

@@ -122,3 +122,8 @@ Q1.4 evidence-linked best practices, Q5.1 key comparison and `~/.ssh/config` pat
 - **What:** `extras/sshd_hardening_test.sh` runs sshd with the hardened settings in a disposable container: key login works; password login, root and unknown users are refused; a forwarded connection is refused (`refused local port forward` in the log). The VM's own sshd is never modified; the real config was only validated with `sshd -t`.
 - **Why:** A config that merely parses is not proof it works. Also found: a first version of the forwarding test passed without proving anything (forwarding is only refused when the tunnel is used), so the test was rewritten.
 - **Instructor-facing:** yes
+
+### [Q5.3] Log-monitoring demo on a sample log
+- **What:** `ssh_security_guide.txt` shows per-IP and per-username failure counting on a synthetic log using reserved documentation IPs (RFC 5737), plus `sshd -T` output for the effective configuration.
+- **Why:** Demonstrates the technique without publishing real logs, IPs or usernames.
+- **Instructor-facing:** yes
