@@ -1,0 +1,63 @@
+HTTPS server test - Q1.3   (2026-12-27 14:01:16)
+Server: python3 https_server.py  (localhost:8443, certs/myapp.crt)
+
+### 1. Exercise hint: curl -k (verification disabled)
+
+$ curl -sk https://localhost:8443/
+<html><body><h1>HTTPS is working</h1><p>TLS version: TLSv1.3</p><p>Cipher: TLS_AES_256_GCM_SHA384</p></body></html>
+
+### 2. Proper verification with our certificate as trust anchor
+
+$ curl -s --cacert certs/myapp.crt https://localhost:8443/
+<html><body><h1>HTTPS is working</h1><p>TLS version: TLSv1.3</p><p>Cipher: TLS_AES_256_GCM_SHA384</p></body></html>
+
+### 3. Hostname myapp.local (curl --resolve maps it to 127.0.0.1)
+
+$ curl -s --cacert certs/myapp.crt --resolve myapp.local:8443:127.0.0.1 https://myapp.local:8443/health
+ok
+
+### 4. NEGATIVE: no --cacert (expected: exit 60, untrusted certificate)
+
+$ curl -s https://localhost:8443/
+[exit code: 60]
+
+### 5. NEGATIVE: wrong hostname (expected: exit 60, not in SAN)
+
+$ curl -s --cacert certs/myapp.crt --resolve evil.example.com:8443:127.0.0.1 https://evil.example.com:8443/
+[exit code: 60]
+
+### 6. NEGATIVE: TLS 1.1 is refused (server minimum is 1.2)
+
+$ curl -s --tls-max 1.1 --cacert certs/myapp.crt https://localhost:8443/
+[exit code: 35]
+
+### 7. Handshake details with openssl s_client
+$ openssl s_client -connect localhost:8443 -CAfile certs/myapp.crt (filtered)
+subject=C = IR, ST = Tehran, L = Tehran, O = MyCompany, CN = myapp.local
+issuer=C = IR, ST = Tehran, L = Tehran, O = MyCompany, CN = myapp.local
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Verify return code: 0 (ok)
+    Protocol  : TLSv1.3
+    Verify return code: 0 (ok)
+
+### Response headers
+
+$ curl -sI --cacert certs/myapp.crt https://localhost:8443/
+HTTP/1.0 501 Unsupported method ('HEAD')
+Server: LabHTTPS/1.0 Python/3.10.12
+Date: Sun, 27 Dec 2026 19:01:16 GMT
+Connection: close
+Content-Type: text/html;charset=utf-8
+Content-Length: 497
+
+
+=== Interpretation ===
+* Tests 1-3: the server works; with --cacert the certificate and the hostname
+  are really verified (localhost and myapp.local are in the SAN).
+* Test 4: without our certificate as trust anchor curl refuses the connection:
+  a self-signed certificate is not trusted by default. -k hides this problem.
+* Test 5: a name that is not in the SAN is rejected even though the
+  certificate itself is trusted (hostname verification).
+* Test 6: SSLContext.minimum_version = TLS 1.2 blocks obsolete protocols.
+* Test 7: shows the negotiated TLS version and cipher.
+* Strict-Transport-Security tells browsers to use HTTPS only for this host.

@@ -53,7 +53,7 @@ main() {
   section "2. Certificate chain (openssl s_client)"
   local sclient
   sclient=$(echo | openssl s_client -servername "$TARGET" -connect "${TARGET}:${PORT}" -showcerts 2> /dev/null)
-  echo "$sclient" | sed -n "/^Certificate chain/,/^---/p" || true
+  echo "$sclient" | sed -n "/^Certificate chain/,/^---$/p" || true
   echo "$sclient" | grep -E 'Verify return code' || true
 
   section "3. TLS version and cipher"
@@ -90,4 +90,21 @@ main() {
   echo "Same site with -k (verification disabled) returns: $(curl -sk -o /dev/null -w '%{http_code}' --max-time 15 https://expired.badssl.com || echo 'error')"
 }
 
-main 2>&1 | tee "$REPORT"
+interpretation() {
+  section "6. Interpretation (what the results mean)"
+  cat << 'TXT'
+* HTTP 301: the bare domain redirects to another URL (usually www). This is
+  normal; use "curl -L" to follow redirects.
+* Chain: leaf certificate -> intermediate CA(s) -> root CA in the system trust
+  store. "Verify return code: 0 (ok)" means every link was validated.
+* TLS 1.3 negotiated and TLS 1.2 still supported: modern and backward
+  compatible. Versions below 1.2 should be disabled.
+* Expiry: short lifetimes (about 90 days) are normal for public CAs and limit
+  the damage of a leaked key.
+* Negative tests: curl exit code 60 = certificate problem. With -k the same
+  sites answer 200, which shows that -k removes all server authentication and
+  must never be used in scripts or production.
+TXT
+}
+
+{ main; interpretation; } 2>&1 | tee "$REPORT"

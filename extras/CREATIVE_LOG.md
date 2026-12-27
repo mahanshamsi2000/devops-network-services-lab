@@ -49,3 +49,19 @@ Format: `[Question] What was added, why it matters, where to find it`
 ### [Q1.2] Expiry countdown with warning threshold
 - **What:** Computes days until expiry, prints OK / WARNING (<30 days) / EXPIRED.
 - **Why:** Mirrors real certificate-expiry monitoring.
+
+### [Q1.2] Certificate chain parsing bug found and fixed
+- **What:** The `sed` range end pattern `^---` also matched `-----BEGIN CERTIFICATE-----`, so only the leaf certificate was shown. Changed to `^---$`. Added an "Interpretation" section to the generated report.
+- **Why:** Debugging a real text-processing pitfall; the report now explains its own results.
+
+### [Q1.3] SSLContext instead of the deprecated ssl.wrap_socket
+- **What:** The hint's `ssl.wrap_socket` was removed in Python 3.12. Used `ssl.SSLContext(PROTOCOL_TLS_SERVER)` with `minimum_version = TLS 1.2`.
+- **Why:** Works on every current Python and enforces a TLS floor.
+
+### [Q1.3] Custom handler instead of SimpleHTTPRequestHandler
+- **What:** `SimpleHTTPRequestHandler` would publish the working directory, including `certs/myapp.key`. A minimal handler serves only `/` and `/health`, plus an HSTS header.
+- **Why:** Secure-by-default design; avoids leaking the private key.
+
+### [Q1.3] Real certificate verification instead of `curl -k`
+- **What:** Tests use `--cacert`, `--resolve` (hostname spoofing without editing /etc/hosts), a wrong-hostname negative test, and a TLS 1.1 rejection test.
+- **Why:** `-k` disables authentication; the tests prove that verification, SAN and the TLS floor actually work.
