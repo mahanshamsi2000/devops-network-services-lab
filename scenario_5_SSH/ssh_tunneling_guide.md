@@ -157,3 +157,22 @@ LISTEN 127.0.0.1:19000    (-R)      LISTEN [::1]:19000
   service behind them.
 - Tunnels are legitimate admin tools but are also used for data exfiltration,
   so SSH forwarding should be monitored and restricted in production.
+
+---
+
+## Proof with two hosts (direction of -L, -R and -D)
+
+On a single machine `-L` and `-R` look identical, so the direction was verified with
+two Docker containers on a private network (`client` and `server`), each with its own
+loopback. Reproduce with `extras/ssh_tunnel_lab/run_lab.sh`; full output is stored in
+`extras/ssh_tunnel_lab/lab_output.txt`.
+
+| Tunnel | Listening port opened on | Reply received | Listener on the other host? |
+|---|---|---|---|
+| `-L 18080:127.0.0.1:9000` | client | `SERVER-SIDE internal page` | No (server has no port 18080) |
+| `-R 19000:127.0.0.1:3000` | server | `CLIENT-SIDE dev app` | No (client has no port 19000) |
+| `-D 11080` | client (SOCKS) | both pages, one proxy port | n/a |
+
+Takeaways: the listening port always opens where the `ssh` command is typed for `-L`/`-D`
+and on the remote side for `-R`; the target is always resolved at the opposite end.
+Tunnels can be chained (the `-D` proxy reached the `-R` port on the server).

@@ -1,0 +1,56 @@
+SSH tunnel direction lab   (2026-12-27 14:54:37)
+Hosts: client (dev app on its 127.0.0.1:3000 = CLIENT-SIDE), server (internal page on its 127.0.0.1:9000 = SERVER-SIDE)
+
+### 0. Baseline: the client cannot reach the server's loopback service
+
+$ [sshlab-client] curl -s --max-time 3 http://127.0.0.1:9000/ || echo 'no service on client port 9000'
+no service on client port 9000
+
+### 1. LOCAL forward (-L): listening port opens on the CLIENT, target is resolved on the SERVER
+
+$ [sshlab-client] ssh -f -N -L 18080:127.0.0.1:9000 -i ~/.ssh/id -o IdentitiesOnly=yes -o BatchMode=yes -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR lab@server
+
+$ [sshlab-client] curl -s --max-time 3 http://127.0.0.1:18080/
+SERVER-SIDE internal page
+
+$ [sshlab-client] ss -ltn | grep 18080 | head -1
+LISTEN 0      128        127.0.0.1:18080      0.0.0.0:*          
+
+$ [sshlab-server] ss -ltn | grep 18080 || echo 'port 18080 is NOT listening on the server'
+port 18080 is NOT listening on the server
+
+### 2. REMOTE forward (-R): listening port opens on the SERVER, target is resolved on the CLIENT
+
+$ [sshlab-client] ssh -f -N -R 19000:127.0.0.1:3000 -i ~/.ssh/id -o IdentitiesOnly=yes -o BatchMode=yes -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR lab@server
+
+$ [sshlab-server] curl -s --max-time 3 http://127.0.0.1:19000/
+CLIENT-SIDE dev app
+
+$ [sshlab-server] ss -ltn | grep 19000 | head -1
+LISTEN 0      128        127.0.0.1:19000      0.0.0.0:*          
+
+$ [sshlab-client] ss -ltn | grep 19000 || echo 'port 19000 is NOT listening on the client'
+port 19000 is NOT listening on the client
+
+### 3. DYNAMIC forward (-D): SOCKS proxy on the CLIENT, destinations resolved by the SERVER
+
+$ [sshlab-client] ssh -f -N -D 11080 -i ~/.ssh/id -o IdentitiesOnly=yes -o BatchMode=yes -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR lab@server
+
+$ [sshlab-client] curl -s --max-time 3 --socks5-hostname 127.0.0.1:11080 http://127.0.0.1:9000/
+SERVER-SIDE internal page
+
+$ [sshlab-client] curl -s --max-time 3 --socks5-hostname 127.0.0.1:11080 http://127.0.0.1:19000/
+CLIENT-SIDE dev app
+
+=== Interpretation ===
+* Test 0: "127.0.0.1" on the client is the client itself; the server's internal page is not visible.
+* -L (test 1): the client got SERVER-SIDE through port 18080 on the client. The server
+  has no such listener: the port opens where you type the command, the target is
+  looked up at the far end.
+* -R (test 2): the server got CLIENT-SIDE through port 19000 on the server. The client has no
+  such listener: the direction is reversed, the server reaches into the client.
+* -D (test 3): one SOCKS port on the client reaches different destinations. "127.0.0.1:9000"
+  was resolved on the server (SERVER-SIDE), and 127.0.0.1:19000 on the server is the -R tunnel
+  back to the client (CLIENT-SIDE): tunnels can be chained.
+* StrictHostKeyChecking=no is acceptable here only because both hosts are disposable
+  containers with throwaway keys. Never use it for real servers (man-in-the-middle risk).

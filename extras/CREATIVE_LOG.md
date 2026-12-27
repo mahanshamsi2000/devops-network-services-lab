@@ -111,3 +111,9 @@ Each entry below may carry `Instructor-facing: yes/no`. "yes" = worth mentioning
 (it affects correctness, understanding or documentation quality of a graded item).
 Already instructor-facing: Q1.1 SAN + hostname tests, Q1.2 negative tests, Q1.3 SSLContext/HEAD/TLS-floor proof,
 Q1.4 evidence-linked best practices, Q5.1 key comparison and `~/.ssh/config` path correction.
+
+### [Q5.2] Two-host proof of tunnel direction
+- **What:** `extras/ssh_tunnel_lab/` builds two Docker containers (client, server) with throwaway keys and demonstrates `-L`, `-R`, `-D` including negative checks (the port is NOT listening on the other host) and a chained tunnel.
+- **Why:** On one machine `-L` and `-R` are indistinguishable; two hosts prove the direction. Self-cleaning (trap), `ExitOnForwardFailure`, no ports published on the VM.
+- **Also learned:** a transient `apt` "Hash Sum mismatch" during the image build was a network/mirror problem; `apt` refused the corrupt index (a security feature) and a retry fixed it.
+- **Instructor-facing:** yes
