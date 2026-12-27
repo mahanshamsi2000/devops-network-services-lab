@@ -1,0 +1,124 @@
+==============================================================================
+ Scenario 5 / Q5.3 - SSH Security Hardening Guide
+==============================================================================
+
+1. SETTINGS CHANGED AND WHY  (file: sshd_config_hardened)
+----------------------------------------------------------
+Setting                         Why
+PermitRootLogin no              Root is a known username; no accountability. Use user + sudo.
+PasswordAuthentication no       Removes password guessing completely (see section 2).
+PubkeyAuthentication yes        Key-based login is the only way in.
+AuthenticationMethods publickey Explicitly require a key, even if other methods get enabled by mistake.
+PermitEmptyPasswords no         Never allow accounts without a password to log in.
+KbdInteractiveAuthentication no Closes the "keyboard-interactive" password path (PAM prompts).
+MaxAuthTries 3                  Fewer guesses per connection.
+LoginGraceTime 30               Unauthenticated connections are dropped after 30 s.
+MaxStartups 10:30:60            Throttles floods of unauthenticated connections.
+AllowUsers admin deploy         Whitelist; everyone else is refused (we saw "not listed in AllowUsers").
+StrictModes yes                 Refuse keys when ~/.ssh permissions are too open.
+ClientAliveInterval/CountMax    Drop dead or idle sessions.
+X11Forwarding / AgentForwarding / TcpForwarding no
+                                Reduce attack surface; forwarding can bypass firewalls.
+LogLevel VERBOSE                Logs the key fingerprint of each login, needed for auditing.
+Port 2222                       Only reduces log noise (see section 5), it is not real security.
+
+2. WHY DISABLE PASSWORD AUTHENTICATION
+--------------------------------------
+Passwords can be guessed, reused, phished or leaked; bots try them around the clock.
+A key cannot be guessed (the search space is impractical), and the private key
+never travels over the network. With passwords off, brute force goes from
+"low probability" to "practically zero". Condition: protect the private key
+(passphrase + ssh-agent) and do not lock yourself out: install your key first.
+
+3. WHY DISABLE ROOT LOGIN
+-------------------------
+* "root" exists on every system, so an attacker already knows half the credentials.
+* Accountability: with personal accounts + sudo each action is tied to a person.
+* Least privilege: a stolen normal session is limited; a stolen root session is total.
+Live evidence (extras/sshd_hardening_test_output.txt): "User root ... not allowed
+because not listed in AllowUsers".
+
+4. MONITORING FAILED LOGINS
+---------------------------
+Where the logs are (Ubuntu 22.04):
+  /var/log/auth.log                       (needs root or the adm group)
+  journalctl -u ssh --since "1 hour ago"  (systemd journal; service is named "ssh")
+Useful patterns:
+  grep "Failed password" /var/log/auth.log                       (exercise hint)
+  grep -E "Invalid user|Failed password" /var/log/auth.log       (also unknown users)
+  lastb | head                                                   (failed logins, needs root)
+Top attacking IPs and most targeted users: see the demonstration below.
+Automatic response: fail2ban watches the log and bans an IP after N failures:
+  [sshd]  enabled = true   maxretry = 3   findtime = 10m   bantime = 1h
+  sudo apt install fail2ban ; sudo fail2ban-client status sshd
+(Concept only here; not installed to keep the lab VM unchanged.)
+Alerting idea: count failures per IP per minute and alert above a threshold
+(this is what analyze_logs.sh in Scenario 6 does).
+
+Demonstration on a SAMPLE log (documentation addresses 203.0.113.x, 198.51.100.x,
+192.0.2.x are reserved for examples; no real data):
+
+--- sample log ---
+Dec 27 10:01:01 srv sshd[101]: Failed password for root from 203.0.113.7 port 40001 ssh2
+Dec 27 10:01:03 srv sshd[102]: Failed password for root from 203.0.113.7 port 40002 ssh2
+Dec 27 10:01:05 srv sshd[103]: Failed password for invalid user admin from 203.0.113.7 port 40003 ssh2
+Dec 27 10:02:10 srv sshd[104]: Invalid user test from 198.51.100.23 port 50111
+Dec 27 10:03:00 srv sshd[105]: Failed password for deploy from 198.51.100.23 port 50120 ssh2
+Dec 27 10:04:00 srv sshd[106]: Accepted publickey for deploy from 192.0.2.10 port 50222 ssh2: ED25519 SHA256:xxxx
+
+--- failed attempts per source IP ---
+      3 203.0.113.7
+      2 198.51.100.23
+
+--- targeted usernames ---
+      2 root
+      1 test
+      1 deploy
+      1 admin
+
+--- successful logins ---
+Dec 27 10:04:00 srv sshd[106]: Accepted publickey for deploy from 192.0.2.10 por
+
+5. PORT CHANGE: SECURITY OR NOISE REDUCTION?
+--------------------------------------------
+Mostly noise reduction. Bots scan port 22; a port scan finds 2222 in seconds.
+It is "security through obscurity": a harmless extra layer, never a replacement
+for keys + no root + rate limiting. Practical risk: update the firewall
+(ufw allow 2222/tcp) BEFORE restarting sshd, or you lock yourself out.
+
+6. FORWARDING VS Q5.2 (APPARENT CONFLICT)
+-----------------------------------------
+The hardened file disables forwarding globally. Users who need tunnels get it per user:
+  Match User tunneluser
+      AllowTcpForwarding yes
+      DisableForwarding no
+  (put Match blocks at the END of sshd_config)
+Live evidence (extras/sshd_hardening_test_output.txt, test 5): with forwarding off,
+the server logs "refused local port forward".
+
+7. SAFE ROLLOUT CHECKLIST
+-------------------------
+1. Keep one SSH session open while changing anything.
+2. Validate:      sudo sshd -t -f /etc/ssh/sshd_config
+3. Inspect:       sudo sshd -T | grep -E "permitrootlogin|passwordauthentication|port"
+4. Reload (not restart): sudo systemctl reload ssh
+5. Test from a SECOND terminal before closing the first.
+6. Only then close the original session.
+
+8. VALIDATION DONE IN THIS LAB
+------------------------------
+* sshd_config_hardened passes "sshd -t" (syntax valid).
+* Effective values as sshd interprets them (sshd -T):
+    port 2222
+    maxauthtries 3
+    permitrootlogin no
+    pubkeyauthentication yes
+    passwordauthentication no
+    allowtcpforwarding no
+    loglevel VERBOSE
+    allowusers admin
+    allowusers deploy
+    authenticationmethods publickey
+* Behaviour was tested live in a disposable container (extras/sshd_hardening_test.sh):
+  key login OK; password, root and unknown users refused; forwarding refused.
+  The VM's own sshd configuration was never changed.
