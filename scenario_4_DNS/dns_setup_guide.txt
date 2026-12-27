@@ -1,0 +1,204 @@
+DNS AND BIND9 SETUP GUIDE
+=========================
+
+1. ENVIRONMENT
+--------------
+Operating System: Ubuntu 22.04 LTS
+DNS Software: BIND9
+Zone: devops.test
+DNS Server: 127.0.0.1
+DNS Mode: Authoritative, non-recursive
+
+The IP addresses used in this lab belong to the TEST-NET
+documentation ranges. They are examples, not public hosts.
+
+2. INSTALLATION
+---------------
+Update package information:
+
+sudo apt update
+
+Install BIND9 and utilities:
+
+sudo apt install bind9 bind9-utils dnsutils -y
+
+Enable and start the service:
+
+sudo systemctl enable --now bind9
+
+Check service status:
+
+sudo systemctl status bind9
+
+3. DNS SERVER CONFIGURATION
+---------------------------
+Main options file:
+
+/etc/bind/named.conf.options
+
+The lab configuration:
+- Listens on IPv4 localhost (127.0.0.1).
+- Listens on IPv6 localhost (::1).
+- Allows queries only from localhost.
+- Disables recursive DNS.
+- Disables the query cache.
+- Enables automatic DNSSEC validation.
+
+Local zone configuration:
+
+/etc/bind/named.conf.local
+
+Zone definition:
+
+zone "devops.test" {
+    type master;
+    file "/etc/bind/zones/db.devops.test";
+    allow-query { localhost; };
+};
+
+4. DNS ZONE FILE
+----------------
+Zone file:
+
+/etc/bind/zones/db.devops.test
+
+The zone contains:
+- SOA: Start of Authority.
+- NS: Authoritative name server.
+- A: IPv4 address records.
+- MX: Mail exchange record.
+- CNAME: Canonical name alias.
+
+Example records:
+
+devops.test       A       192.0.2.10
+www.devops.test   A       192.0.2.10
+api.devops.test   A       192.0.2.20
+mail.devops.test  A       192.0.2.30
+devops.test       MX      10 mail.devops.test.
+ftp.devops.test   CNAME   www.devops.test.
+
+5. VALIDATE CONFIGURATION
+-------------------------
+Check the main BIND configuration:
+
+sudo named-checkconf
+
+Check the zone file:
+
+sudo named-checkzone devops.test /etc/bind/zones/db.devops.test
+
+Reload BIND after configuration changes:
+
+sudo systemctl reload bind9
+
+Check service status:
+
+sudo systemctl is-active bind9
+
+Important:
+Increment the SOA serial number whenever the zone file changes.
+
+6. DNS QUERY EXAMPLES
+---------------------
+Query the root A record:
+
+dig @127.0.0.1 devops.test A
+
+Query a specific host:
+
+dig @127.0.0.1 www.devops.test A
+
+Query the mail exchanger:
+
+dig @127.0.0.1 devops.test MX
+
+Query the CNAME record:
+
+dig @127.0.0.1 ftp.devops.test CNAME
+
+Display only the answer:
+
+dig @127.0.0.1 api.devops.test A +short
+
+Check whether recursive queries are refused:
+
+dig @127.0.0.1 google.com A
+
+The expected result for an external recursive query is REFUSED.
+
+7. SERVICE MANAGEMENT
+---------------------
+Start:
+
+sudo systemctl start bind9
+
+Stop:
+
+sudo systemctl stop bind9
+
+Restart:
+
+sudo systemctl restart bind9
+
+Reload:
+
+sudo systemctl reload bind9
+
+Check status:
+
+sudo systemctl status bind9
+
+View logs:
+
+sudo journalctl -u bind9
+
+8. AUTOMATED TESTING
+--------------------
+Run the lab test script from the repository root:
+
+bash scenario_4_DNS/test_dns.sh
+
+The script checks:
+- Root A record.
+- WWW A record.
+- API A record.
+- Mail A record.
+- MX record.
+- CNAME record.
+- Disabled recursive DNS.
+
+Verified lab result:
+Passed: 7
+Failed: 0
+
+9. SECURITY NOTES
+-----------------
+- Anonymous/public recursive DNS is disabled.
+- Queries are restricted to localhost.
+- BIND listens only on loopback interfaces.
+- No private DNS credentials or keys are required.
+- The TEST-NET addresses are reserved for documentation.
+- This configuration is intended for a local lab, not a
+  publicly accessible authoritative DNS deployment.
+
+10. TROUBLESHOOTING
+-------------------
+If BIND does not start:
+
+sudo systemctl status bind9
+sudo journalctl -u bind9 --no-pager -n 50
+
+If configuration validation fails:
+
+sudo named-checkconf
+
+If the zone fails to load:
+
+sudo named-checkzone devops.test /etc/bind/zones/db.devops.test
+
+If DNS queries fail, check whether BIND is listening:
+
+sudo ss -lntup | grep ':53'
+
+Also verify that the zone file path and permissions are correct.

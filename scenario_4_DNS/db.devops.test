@@ -1,0 +1,24 @@
+$TTL 3600
+@   IN  SOA ns1.devops.test. admin.devops.test. (
+        2026122801 ; Serial
+        3600       ; Refresh
+        900        ; Retry
+        604800     ; Expire
+        300        ; Negative Cache TTL
+)
+
+; Name servers
+@       IN  NS      ns1.devops.test.
+
+; IPv4 address records
+@       IN  A       192.0.2.10
+ns1     IN  A       192.0.2.53
+www     IN  A       192.0.2.10
+api     IN  A       192.0.2.20
+mail    IN  A       192.0.2.30
+
+; Mail exchange
+@       IN  MX 10   mail.devops.test.
+
+; Canonical name
+ftp     IN  CNAME   www.devops.test.

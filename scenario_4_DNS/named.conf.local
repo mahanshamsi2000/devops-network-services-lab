@@ -1,0 +1,5 @@
+zone "devops.test" {
+    type master;
+    file "/etc/bind/zones/db.devops.test";
+    allow-query { localhost; };
+};
