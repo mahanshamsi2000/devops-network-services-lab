@@ -1,0 +1,21 @@
+# Sample ~/.ssh/config  (Scenario 5 / Q5.1)
+# Values are generic examples. Replace HostName/User/IdentityFile with your own.
+
+# Convenience alias: "ssh myserver" instead of "ssh -i ~/.ssh/mykey -p 22 admin@192.168.1.10"
+Host myserver
+    HostName 192.168.1.10
+    User admin
+    Port 22
+    IdentityFile ~/.ssh/mykey
+    IdentitiesOnly yes          # offer only this key (avoids "Too many authentication failures")
+
+# Same idea for a Git host
+Host github.com
+    IdentityFile ~/.ssh/id_ed25519_github
+    IdentitiesOnly yes
+
+# Settings applied to every host
+Host *
+    ServerAliveInterval 60      # keepalive every 60 s so idle sessions do not drop
+    ServerAliveCountMax 3
+    AddKeysToAgent yes          # load the key into ssh-agent on first use

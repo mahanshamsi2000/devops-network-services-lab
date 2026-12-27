@@ -97,3 +97,10 @@ Format: `[Question] What was added, why it matters, where to find it`
 ### [Extras] Lesson: background processes and timeouts
 - **What:** A `| tee ... &` change broke `$!` handling and the script hung; reverted it, silenced SC2024 with a documented `shellcheck disable`, and added `curl --max-time 5` and `timeout` when testing.
 - **Why:** Scripts that start background processes must never wait forever; every network call needs a timeout, and every change must be re-run, not only linted.
+
+## Scenario 5 - SSH
+
+### [Q5.1] RSA vs ed25519 measured, three key formats, proof of key auth
+- **What:** Generated both key types, compared sizes, converted the public key to OpenSSH/RFC4716/PEM, and proved passwordless login with `PasswordAuthentication=no` plus `ssh -v` evidence.
+- **Why:** Shows why ed25519 is preferred and proves the login used the key, not a password.
+- **Note:** the exercise says `~/ssh/config`; the correct path is `~/.ssh/config`. The sample config uses generic values so no personal data is published.

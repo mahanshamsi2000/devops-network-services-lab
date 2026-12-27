@@ -1,0 +1,116 @@
+==============================================================================
+ Scenario 5 / Q5.1 - SSH Key-Based Authentication
+==============================================================================
+
+1. HOW KEY-BASED AUTHENTICATION WORKS
+-------------------------------------
+* A key pair has two parts:
+    private key (~/.ssh/lab_rsa)      stays on the client, never leaves it
+    public key  (~/.ssh/lab_rsa.pub)  copied to the server
+* The server stores allowed public keys in ~/.ssh/authorized_keys of the target user.
+* Login: the server sends a challenge; the client signs it with the private key;
+  the server verifies the signature with the public key. The private key is never
+  sent over the network, so sniffing the connection reveals nothing reusable
+  (unlike FTP, where the password itself travels in plain text).
+* Permissions matter: ~/.ssh must be 700, authorized_keys 600, private key 600.
+  sshd ignores keys if the permissions are too open (StrictModes).
+
+2. KEY GENERATION
+-----------------
+Command required by the exercise (RSA 2048, no passphrase):
+  ssh-keygen -t rsa -b 2048 -f ~/.ssh/lab_rsa -C "lab-rsa-2048" -N ""
+Comparison key (ed25519, protected with a passphrase):
+  ssh-keygen -t ed25519 -f ~/.ssh/lab_ed25519 -C "lab-ed25519"
+
+Flags: -t type, -b bits, -f output file, -C comment, -N passphrase ("" = none).
+
+Measured on this VM:
+
+lab_rsa.pub            394 bytes
+lab_ed25519.pub        93 bytes
+lab_rsa (private)      1823 bytes
+lab_ed25519 (private)  399 bytes
+
+Fingerprints (safe to publish):
+2048 SHA256:iNMcUM4nQOWusdVBodDh/8D6UMvyoITOn2DAk5mW+1M lab-rsa-2048 (RSA)
+256 SHA256:K0SJOdz7bmjt2pW99ooO5V4VHMyVAdkPLtog3pOk2l8 lab-ed25519 (ED25519)
+
+Why ed25519 is usually preferred: much shorter keys (256 bit, security comparable
+to RSA ~3072), faster signing/verification, and a design that is harder to
+implement incorrectly. RSA 2048 remains acceptable and is the most compatible.
+
+Passphrase note: -N "" (used for RSA, as in the exercise hint) means anyone who
+copies the file can log in. In real use protect keys with a passphrase and use
+ssh-agent so it is typed once per session. Same trade-off as "-nodes" in Scenario 1.
+
+3. PUBLIC KEY FORMATS
+---------------------
+Same RSA public key in three encodings (ssh-keygen -e converts):
+  OpenSSH (authorized_keys, one line):  cat ~/.ssh/lab_rsa.pub
+  RFC 4716 (ssh.com style):             ssh-keygen -e -f ~/.ssh/lab_rsa.pub -m RFC4716
+  PEM (PKCS#1, for crypto libraries):   ssh-keygen -e -f ~/.ssh/lab_rsa.pub -m PEM
+
+--- OpenSSH format ---
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDo2/fhShaHwcKQEObu4uMyD7bNpW4cZMKKMkiAXi60lGRyhK3Mk4pwKCjDYF4hBirRPJasgdpEudAL5a+uc25vFZhOtEcNlUaFmAdH3oxVtNvZx/58E9tcGJRfuwG092QIkLVciMoicXCeR0dAf6hB9XqNumpXDffiTipQmo2dpywnaTkz07FpBLKbICV8uWM6Md6wdF7XmwNsP+PZyCkrGXpK7RhKp4b/de8+fAsdJpW1BpnWtKMvZBLb27ykgpZAaROxCRiiQxcilpQ6bPaHLAifLF2KFLzWUol1CM2rC5A7vtyTNyI1CozqNWt3rtesjnJd4V6aSqPlp6js7pHd lab-rsa-2048
+
+--- RFC 4716 format ---
+---- BEGIN SSH2 PUBLIC KEY ----
+Comment: "2048-bit RSA, converted by mahan@mahan-virtual-machine from "
+AAAAB3NzaC1yc2EAAAADAQABAAABAQDo2/fhShaHwcKQEObu4uMyD7bNpW4cZMKKMkiAXi
+60lGRyhK3Mk4pwKCjDYF4hBirRPJasgdpEudAL5a+uc25vFZhOtEcNlUaFmAdH3oxVtNvZ
+x/58E9tcGJRfuwG092QIkLVciMoicXCeR0dAf6hB9XqNumpXDffiTipQmo2dpywnaTkz07
+FpBLKbICV8uWM6Md6wdF7XmwNsP+PZyCkrGXpK7RhKp4b/de8+fAsdJpW1BpnWtKMvZBLb
+27ykgpZAaROxCRiiQxcilpQ6bPaHLAifLF2KFLzWUol1CM2rC5A7vtyTNyI1CozqNWt3rt
+esjnJd4V6aSqPlp6js7pHd
+---- END SSH2 PUBLIC KEY ----
+
+--- PEM format ---
+-----BEGIN RSA PUBLIC KEY-----
+MIIBCgKCAQEA6Nv34UoWh8HCkBDm7uLjMg+2zaVuHGTCijJIgF4utJRkcoStzJOK
+cCgow2BeIQYq0TyWrIHaRLnQC+WvrnNubxWYTrRHDZVGhZgHR96MVbTb2cf+fBPb
+XBiUX7sBtPdkCJC1XIjKInFwnkdHQH+oQfV6jbpqVw334k4qUJqNnacsJ2k5M9Ox
+aQSymyAlfLljOjHesHRe15sDbD/j2cgpKxl6Su0YSqeG/3XvPnwLHSaVtQaZ1rSj
+L2QS29u8pIKWQGkTsQkYokMXIpaUOmz2hywInyxdihS81lKJdQjNqwuQO77ckzci
+NQqM6jVrd67XrI5yXeFemkqj5aeo7O6R3QIDAQAB
+-----END RSA PUBLIC KEY-----
+
+4. INSTALLING THE PUBLIC KEY ON A SERVER
+----------------------------------------
+Recommended:
+  ssh-copy-id -i ~/.ssh/lab_rsa.pub user@server
+Manual equivalent (what ssh-copy-id does):
+  mkdir -p ~/.ssh && chmod 700 ~/.ssh
+  cat lab_rsa.pub >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys
+
+Here the "server" is this same VM (user@localhost, sshd listening on port 22).
+
+5. PROOF OF PASSWORDLESS LOGIN
+------------------------------
+Command (password authentication explicitly disabled, so success proves key auth):
+  ssh -i ~/.ssh/lab_rsa -o IdentitiesOnly=yes -o PasswordAuthentication=no user@localhost 'echo OK'
+
+passwordless login OK as mahan
+
+Verbose proof of the method used:
+Offering public key: /home/mahan/.ssh/lab_rsa RSA SHA256:iNMcUM4nQOWusdVBodDh/8D6UMvyoITOn2DAk5mW+1M explicit
+Server accepts key: /home/mahan/.ssh/lab_rsa RSA SHA256:iNMcUM4nQOWusdVBodDh/8D6UMvyoITOn2DAk5mW+1M explicit
+Authenticated to localhost ([127.0.0.1]:22) using "publickey".
+
+6. SSH CONFIG FILE (~/.ssh/config)
+----------------------------------
+Note: the exercise text writes "~/ssh/config"; the real path is ~/.ssh/config.
+It shortens long commands into an alias. See ssh_config_sample in this folder.
+Test with the alias defined on this VM:
+  ssh labserver 'echo "config alias works"'
+Useful options: Host, HostName, User, Port, IdentityFile, IdentitiesOnly,
+ServerAliveInterval, ProxyJump (jump host), ControlMaster (connection reuse).
+Set permissions: chmod 600 ~/.ssh/config
+
+7. SECURITY NOTES
+-----------------
+* Never share or commit the private key. Only public keys and fingerprints are
+  published here; the key files themselves live only in ~/.ssh.
+* Protect private keys with a passphrase + ssh-agent in real environments.
+* Remove keys from authorized_keys when access should end; review it regularly.
+* Restrict a key if needed, e.g. in authorized_keys:
+    from="10.0.0.5",no-port-forwarding ssh-ed25519 AAAA...
