@@ -1,0 +1,91 @@
+==============================================================================
+ Scenario 3 / Q3.1 - HTTP Server Guide (Option A: Python, Option B: Nginx)
+==============================================================================
+Both options are provided. A is the minimal script, B is a production-style
+virtual host. Files: http_server.py, nginx_config.conf, site/ (static content).
+
+OPTION A - PYTHON (http_server.py, port 8080)
+---------------------------------------------
+Run:      python3 http_server.py [--host 127.0.0.1] [--port 8080]
+Stop:     Ctrl+C
+Test:     curl -i http://127.0.0.1:8080/
+
+Design decisions
+* Serves ONLY the ./site directory. The stock SimpleHTTPRequestHandler publishes
+  the current directory (keys, .git, scripts), which is why it is not used.
+* Path traversal is blocked: the requested path is resolved and must stay inside site/.
+* Endpoints: /  (HTML page), /health (200), /crash (deliberate 500 for Q3.2),
+  unknown paths (404). GET and HEAD are supported.
+* Binds to 127.0.0.1 by default (not exposed to the network).
+* Limitation: URL-encoded paths (%2e%2e) are not decoded; they are treated as an
+  unknown file name (404). The result is safe, but a production server should
+  decode and normalise URLs first.
+
+Live results:
+  GET /                          -> 200
+  GET /health                    -> 200
+  GET /missing                   -> 404
+  GET /crash                     -> 500
+  GET /../http_server.py         -> 403
+  GET /%2e%2e/http_server.py     -> 404
+
+OPTION B - NGINX (nginx_config.conf, virtual host myapp.local)
+--------------------------------------------------------------
+Install (Ubuntu):  sudo apt install nginx
+Deploy:            sudo cp nginx_config.conf /etc/nginx/conf.d/myapp.conf
+                   sudo mkdir -p /var/www/myapp && sudo cp -r site/* /var/www/myapp/
+                   (remove /etc/nginx/sites-enabled/default if it conflicts on port 80)
+Validate / reload: sudo nginx -t && sudo systemctl reload nginx
+Local name:        echo "127.0.0.1 myapp.local" | sudo tee -a /etc/hosts
+                   (or test without editing hosts: curl -H "Host: myapp.local" ...)
+
+How a virtual host is chosen: Nginx matches the port/IP (listen), then the HTTP
+Host header against server_name. No match = default_server (here: return 444,
+close the connection silently).
+
+Configuration highlights
+* server_name myapp.local www.myapp.local; root /var/www/myapp; index index.html
+* Custom error pages: 404 -> /errors/404.html, 500/502/503/504 -> /errors/50x.html,
+  marked "internal" so they cannot be requested directly.
+* Security headers: X-Content-Type-Options, X-Frame-Options, Referrer-Policy;
+  server_tokens off hides the Nginx version.
+* Hidden files (.git, .env) denied; /health returns 200; /crash returns a
+  deliberate 500 to demonstrate the custom 5xx page.
+
+Tested in Docker (nginx:alpine) with the config mounted read-only, so Nginx was
+not installed on the VM. Live results (Host header selects the virtual host):
+  nginx -t: nginx: configuration file /etc/nginx/nginx.conf test is successful
+  Host: myapp.local          -> 200
+  Host: www.myapp.local      -> 200
+  Host: other.example        -> 000
+  (000 = no response: default_server returned 444 and closed the connection)
+  GET /health              -> 200
+  GET /missing             -> 404
+  GET /crash               -> 500
+  GET /errors/404.html     -> 404
+  GET /.git/config         -> 403
+
+  Response headers (security-related):
+    Server: nginx
+    X-Content-Type-Options: nosniff
+    X-Frame-Options: SAMEORIGIN
+    Referrer-Policy: no-referrer
+
+  Custom 404 body:
+    <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>404</title></head>
+    <body><h1>404 - Page not found</h1><p>Custom error page served by Nginx for myapp.local.</p></body></html>
+
+STATUS CODES USED
+-----------------
+200 OK                     request succeeded
+403 Forbidden              understood but not allowed (traversal, hidden files)
+404 Not Found              client error: the resource does not exist
+444 (Nginx specific)       connection closed without a response
+500 Internal Server Error  server-side failure (here: deliberate /crash)
+
+TROUBLESHOOTING
+---------------
+* "Address already in use": another process owns the port. Find it: ss -ltnp | grep :8080
+* Nginx 404 for every page: check root path and file permissions (nginx -t does not check them).
+* Changes not visible: reload Nginx; hard-refresh the browser.
+* Check logs: /var/log/nginx/myapp.access.log and myapp.error.log

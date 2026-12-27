@@ -127,3 +127,10 @@ Q1.4 evidence-linked best practices, Q5.1 key comparison and `~/.ssh/config` pat
 - **What:** `ssh_security_guide.txt` shows per-IP and per-username failure counting on a synthetic log using reserved documentation IPs (RFC 5737), plus `sshd -T` output for the effective configuration.
 - **Why:** Demonstrates the technique without publishing real logs, IPs or usernames.
 - **Instructor-facing:** yes
+
+## Scenario 3 - HTTP
+
+### [Q3.1] Both options delivered, isolated and tested
+- **What:** Python server serving only `site/` (path traversal blocked, `/crash` for a deliberate 500) and an Nginx virtual host (default_server 444, custom 404/50x pages, security headers, hidden files denied) tested in a read-only-mounted Docker container instead of installing Nginx.
+- **Why:** Avoids the "serve the current directory" pitfall seen in Q1.3, produces a real 500 for Q3.2 (public APIs never return one), and shows how Host-header virtual hosts are chosen.
+- **Instructor-facing:** yes
