@@ -1,0 +1,125 @@
+FTP CLIENT OPERATIONS GUIDE
+===========================
+
+1. Overview
+-----------
+This guide demonstrates FTP client operations using:
+- ftp command-line client
+- curl
+
+The local vsftpd server is used for upload and download testing.
+
+Server: 127.0.0.1
+FTP user: ftpuser
+Remote upload directory: /upload
+
+2. Connect to FTP Server
+------------------------
+Connect:
+
+ftp 127.0.0.1
+
+Authenticate:
+
+user ftpuser
+
+Enter the FTP account password when prompted.
+
+3. Interactive FTP Commands
+---------------------------
+Show current remote directory:
+
+pwd
+
+List remote files:
+
+ls
+
+Change to upload directory:
+
+cd upload
+
+Upload a local file:
+
+put /tmp/ftp_upload_test.txt ftp_upload_test.txt
+
+Download a remote file:
+
+get ftp_upload_test.txt /tmp/ftp_download_test.txt
+
+Exit FTP:
+
+bye
+
+4. Using curl
+-------------
+List remote files:
+
+curl --user ftpuser ftp://127.0.0.1/upload/
+
+Upload a file:
+
+curl --user ftpuser \
+  --upload-file /tmp/ftp_upload_test.txt \
+  ftp://127.0.0.1/upload/ftp_upload_test.txt
+
+Download a file:
+
+curl --user ftpuser \
+  ftp://127.0.0.1/upload/ftp_upload_test.txt \
+  --output /tmp/ftp_download_test.txt
+
+curl prompts for the password when only the username is supplied.
+
+5. Automated Operations Script
+------------------------------
+Run the project script:
+
+./scenario_2_FTP/ftp_operations.sh
+
+Optional local file arguments:
+
+./scenario_2_FTP/ftp_operations.sh \
+  /tmp/ftp_upload_test.txt \
+  /tmp/ftp_download_test.txt
+
+Optional server and username:
+
+FTP_HOST=127.0.0.1 FTP_USER=ftpuser \
+  ./scenario_2_FTP/ftp_operations.sh
+
+The script lists remote files, uploads a test file, downloads it,
+and compares the source and downloaded files.
+
+6. Verify File Integrity
+------------------------
+Compare source and downloaded files:
+
+diff /tmp/ftp_upload_test.txt /tmp/ftp_download_test.txt
+
+Or:
+
+cmp /tmp/ftp_upload_test.txt /tmp/ftp_download_test.txt
+
+A successful comparison confirms that the downloaded content
+matches the original file.
+
+7. Public FTP Servers
+---------------------
+Public FTP servers may allow anonymous listing and downloading,
+but upload permission is normally restricted.
+
+Always check the server's access policy before testing.
+The local lab server is used here because it provides controlled
+authentication and upload/download permissions.
+
+8. Security Notes
+-----------------
+Traditional FTP does not encrypt usernames, passwords, or data.
+Avoid using FTP over untrusted networks.
+
+For secure file transfers, prefer:
+- SFTP over SSH
+- SCP over SSH
+
+Never store FTP passwords directly in scripts or source control.

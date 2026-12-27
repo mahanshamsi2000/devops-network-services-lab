@@ -1,0 +1,175 @@
+FTP SERVER SETUP GUIDE
+======================
+
+1. Overview
+-----------
+This lab uses vsftpd as its FTP server on Ubuntu Linux.
+
+FTP server:
+- Software: vsftpd
+- Control port: TCP 21
+- Listening address: 127.0.0.1
+- FTP user: ftpuser
+- Home directory: /home/ftpuser
+- Upload directory: /home/ftpuser/upload
+
+Anonymous access is disabled.
+Local user authentication is enabled.
+Users are restricted to their home directory.
+
+IMPORTANT:
+This configuration listens only on localhost.
+It is intended for local testing, not remote network access.
+
+2. Installation
+---------------
+Update package information:
+
+sudo apt update
+
+Install vsftpd:
+
+sudo apt install vsftpd -y
+
+Check installation:
+
+vsftpd -v
+
+3. Create a Dedicated FTP User
+-------------------------------
+Create the FTP account:
+
+sudo adduser ftpuser
+
+Set or change its password:
+
+sudo passwd ftpuser
+
+4. Prepare Directories and Permissions
+--------------------------------------
+Create upload directory:
+
+sudo mkdir -p /home/ftpuser/upload
+
+Set home directory ownership and permissions:
+
+sudo chown root:root /home/ftpuser
+sudo chmod 755 /home/ftpuser
+
+Set upload directory ownership and permissions:
+
+sudo chown ftpuser:ftpuser /home/ftpuser/upload
+sudo chmod 755 /home/ftpuser/upload
+
+The home directory is root-owned to satisfy the chroot security
+restriction. The upload directory is writable by ftpuser.
+
+5. Configure vsftpd
+-------------------
+The project configuration file is:
+
+scenario_2_FTP/vsftpd.conf
+
+Install it:
+
+sudo cp scenario_2_FTP/vsftpd.conf /etc/vsftpd.conf
+
+Restart the service:
+
+sudo systemctl restart vsftpd
+
+6. Service Management
+---------------------
+Start:
+
+sudo systemctl start vsftpd
+
+Stop:
+
+sudo systemctl stop vsftpd
+
+Restart:
+
+sudo systemctl restart vsftpd
+
+Enable at boot:
+
+sudo systemctl enable vsftpd
+
+Check status:
+
+sudo systemctl status vsftpd
+
+7. Verify Listening Port
+------------------------
+Check TCP port 21:
+
+sudo ss -lntp | grep ':21'
+
+Expected listening address:
+
+127.0.0.1:21
+
+8. FTP Connection Test
+----------------------
+Connect to the local server:
+
+ftp 127.0.0.1
+
+Authenticate:
+
+user ftpuser
+
+List remote files:
+
+ls
+
+Change to upload directory:
+
+cd upload
+
+Upload a local file:
+
+put /tmp/ftp_upload_test.txt ftp_upload_test.txt
+
+Download a remote file:
+
+get ftp_upload_test.txt /tmp/ftp_download_test.txt
+
+Exit:
+
+bye
+
+9. Security Notes
+-----------------
+- Anonymous FTP access is disabled.
+- A dedicated local account is used.
+- Local users are restricted to their home directories.
+- The home directory is not writable by the FTP user.
+- The server listens only on 127.0.0.1.
+- Passive data ports are configured from 40000 to 40100.
+- FTP transfers are NOT encrypted. Credentials and data can be
+  exposed if transmitted over an untrusted network.
+- Use SFTP or SCP over SSH for secure file transfers.
+
+10. Troubleshooting
+-------------------
+Check service status:
+
+sudo systemctl status vsftpd
+
+View service logs:
+
+sudo journalctl -u vsftpd -n 50 --no-pager
+
+Check account:
+
+getent passwd ftpuser
+
+Check directory permissions:
+
+ls -ld /home/ftpuser /home/ftpuser/upload
+
+Check listening port:
+
+sudo ss -lntp | grep ':21'
