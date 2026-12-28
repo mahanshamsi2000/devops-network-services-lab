@@ -34,14 +34,22 @@ Same as A, but for IPv6 (128-bit). **Use case:** reachability for IPv6-only
 clients (mobile networks); sites usually publish A and AAAA together.
 
 ```
-$ dig google.com AAAA +noall +answer @8.8.8.8
-
+$ dig google.com AAAA +noall +answer     (data fetched via DNS-over-HTTPS, see note)
+    google.com.	300	IN	AAAA	2a00:1450:4001:c25::65
+    google.com.	300	IN	AAAA	2a00:1450:4001:c25::8b
+    google.com.	300	IN	AAAA	2a00:1450:4001:c25::8a
+    google.com.	300	IN	AAAA	2a00:1450:4001:c25::71
 ```
 
-Note: the lab VM's default resolver (the hypervisor's NAT DNS forwarder) returned an empty
-answer for AAAA, so this query asks Google Public DNS (`@8.8.8.8`) directly. This shows
-why `dig @server` is useful when debugging: the same name can behave differently
-depending on which resolver answers.
+Note: on the lab VM, plain DNS (UDP/TCP port 53) returned `NOERROR` with zero
+answers for every AAAA query, even for `ipv6.google.com` and even when sent
+straight to `8.8.8.8`. That reply carried the `aa` flag and no EDNS section,
+which Google Public DNS does not normally send, so something on the network
+path appears to answer (and filter) DNS itself. The records above were therefore
+obtained with the same question over HTTPS (DNS-over-HTTPS, port 443), which
+that filtering does not touch. Lesson: when a result looks wrong, test another
+resolver and another transport before trusting it.
+
 
 ## 3. CNAME (canonical name / alias)
 Makes one name an alias of another; the resolver then looks up the target.

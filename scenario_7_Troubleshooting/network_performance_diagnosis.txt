@@ -2,7 +2,7 @@ NETWORK PERFORMANCE DIAGNOSIS
 ==============================
 Date: 2026-12-27 18:21:55
 Interface: ens33
-Route: 8.8.8.8 via 192.168.75.2 dev ens33 src 192.168.75.138 uid 1000
+Route: 8.8.8.8 via 192.0.2.2 dev ens33 src 192.0.2.138 uid 1000
     cache
 Interface MTU: 1500 bytes
 
