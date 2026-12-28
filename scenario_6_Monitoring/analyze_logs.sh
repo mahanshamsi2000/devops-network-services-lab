@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-REPORT="scenario_6_Monitoring/log_analysis_report.txt"
+REPORT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/log_analysis_report.txt"
 TMP_ALL=$(mktemp)
 TMP_NETWORK=$(mktemp)
 TMP_FAILED=$(mktemp)
@@ -17,7 +17,7 @@ done
 sudo -v
 
 mapfile -t LOG_FILES < <(
-    sudo find /var/log -maxdepth 2 -type f \
+    sudo find /var/log -maxdepth 1 -type f \
         \( -name 'syslog*' -o -name 'kern.log*' \
         -o -name 'auth.log*' -o -name 'ufw.log*' \
         -o -name 'daemon.log*' \) \
@@ -46,6 +46,24 @@ FAILED_PATTERN='sshd.*(Failed password|Invalid user|authentication failure)|pam_
 
 grep -Ei "$FAILED_PATTERN" "$TMP_ALL" | grep -E "sshd\[|pam_unix\(sshd:auth\)|UFW BLOCK" | grep -v " sudo:" > "$TMP_FAILED" || true
 
+# Lines from different files are not in time order: sort by timestamp and drop
+# duplicates, so "tail" really returns the newest events.
+# Syslog stamps have no year: a month later than the current one is last year.
+sort_by_time() {
+    awk -v now="$(date +%-m)" -v year="$(date +%Y)" '
+    seen[$0]++ { next }
+    /^[0-9]{4}-/ { print $1 "\t" $0; next }
+    {
+        m = (index("JanFebMarAprMayJunJulAugSepOctNovDec", $1) + 2) / 3
+        printf "%04d-%02d-%02dT%s\t%s\n", (m > now ? year - 1 : year), m, $2, $3, $0
+    }' "$1" | LC_ALL=C sort -s -t $'\t' -k1,1 | cut -f2-
+}
+
+for f in "$TMP_NETWORK" "$TMP_FAILED"; do
+    sort_by_time "$f" > "$TMP_ALL"
+    cp "$TMP_ALL" "$f"
+done
+
 extract_ips() {
     awk '
     {
@@ -63,7 +81,7 @@ extract_ips() {
                     if (valid) print value
                 }
             }
-            if (field ~ /^(SRC|DST|src|dst)=/) {
+            if (field ~ /^(SRC|DST|src|dst|address)=/) {
                 sub(/^[^=]*=/, "", field)
                 if (field ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/) {
                     n=split(field, octets, ".")

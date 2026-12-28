@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-INTERFACE="${INTERFACE:-ens33}"
+# Auto-detect the interface of the default route (override: INTERFACE=eth0 ./network_monitor.sh)
+INTERFACE="${INTERFACE:-$(ip route show default 2>/dev/null | awk '/^default/ {print $5; exit}' || true)}"
+if [[ -z "${INTERFACE}" ]]; then
+    echo "ERROR: cannot detect the network interface; run: INTERFACE=<name> $0" >&2
+    exit 1
+fi
 INTERVAL="${INTERVAL:-5}"
-LOG_FILE="${LOG_FILE:-scenario_6_Monitoring/monitoring_log.txt}"
+LOG_FILE="${LOG_FILE:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/monitoring_log.txt}"
 MONITOR_CYCLES="${MONITOR_CYCLES:-0}"
 
 for cmd in ip awk ss iftop date; do

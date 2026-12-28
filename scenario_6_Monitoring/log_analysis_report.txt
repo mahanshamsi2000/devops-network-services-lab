@@ -1,11 +1,10 @@
 NETWORK LOG ANALYSIS REPORT
-Generated: 2026-12-27 17:43:31
+Generated: 2026-12-27 21:05:29
 System: lab-vm
 
 ==========================================
 1. LOG FILES SCANNED
 ==========================================
-/var/log/installer/syslog
 /var/log/kern.log.4.gz
 /var/log/auth.log.4.gz
 /var/log/syslog.4.gz
@@ -25,20 +24,21 @@ System: lab-vm
 ==========================================
 2. LATEST 10 NETWORK-RELATED EVENTS
 ==========================================
-Dec 27 14:42:56 lab-vm sshd[36651]: pam_unix(sshd:session): session opened for user mahan(uid=1000) by (uid=0)
-Dec 27 14:43:01 lab-vm sshd[36603]: Received disconnect from 127.0.0.1 port 54830:11: disconnected by user
-Dec 27 14:43:01 lab-vm sshd[36603]: Disconnected from user mahan 127.0.0.1 port 54830
-Dec 27 14:43:01 lab-vm sshd[36562]: pam_unix(sshd:session): session closed for user mahan
-Dec 27 14:43:01 lab-vm sshd[36647]: Received disconnect from 127.0.0.1 port 43688:11: disconnected by user
-Dec 27 14:43:01 lab-vm sshd[36647]: Disconnected from user mahan 127.0.0.1 port 43688
-Dec 27 14:43:01 lab-vm sshd[36607]: pam_unix(sshd:session): session closed for user mahan
-Dec 27 14:43:01 lab-vm sshd[36691]: Received disconnect from 127.0.0.1 port 34704:11: disconnected by user
-Dec 27 14:43:01 lab-vm sshd[36691]: Disconnected from user mahan 127.0.0.1 port 34704
-Dec 27 14:43:01 lab-vm sshd[36651]: pam_unix(sshd:session): session closed for user mahan
+Dec 27 20:12:41 lab-vm NetworkManager[1099]: <info>  [1798420361.7176] device (veth0b39361): carrier: link connected
+Dec 27 20:12:41 lab-vm NetworkManager[1099]: <info>  [1798420361.7177] device (docker0): carrier: link connected
+Dec 27 20:12:45 lab-vm NetworkManager[1099]: <info>  [1798420365.5440] manager: (vetha467c95): new Veth device (/org/freedesktop/NetworkManager/Devices/40)
+Dec 27 20:12:45 lab-vm NetworkManager[1099]: <info>  [1798420365.5727] device (veth0b39361): released from master device docker0
+Dec 27 20:15:33 lab-vm NetworkManager[1099]: <info>  [1798420533.8411] dhcp4 (ens33): state changed new lease, address=192.0.2.138
+Dec 27 20:30:33 lab-vm NetworkManager[1099]: <info>  [1798421433.8509] dhcp4 (ens33): state changed new lease, address=192.0.2.138
+Dec 27 20:34:44 lab-vm NetworkManager[1099]: <info>  [1798421684.1710] agent-manager: agent[9764828bf70854fc,:1.82/org.gnome.Shell.NetworkAgent/1000]: agent registered
+Dec 27 20:45:33 lab-vm NetworkManager[1099]: <info>  [1798422333.8601] dhcp4 (ens33): state changed new lease, address=192.0.2.138
+Dec 27 20:53:41 lab-vm NetworkManager[1099]: <info>  [1798422821.2276] agent-manager: agent[7dfbd8fec595d69c,:1.82/org.gnome.Shell.NetworkAgent/1000]: agent registered
+Dec 27 21:00:33 lab-vm NetworkManager[1099]: <info>  [1798423233.8589] dhcp4 (ens33): state changed new lease, address=192.0.2.138
 
 ==========================================
 3. IP ADDRESS FREQUENCY
 ==========================================
+192.0.2.138     180 occurrence(s)
 127.0.0.1          22 occurrence(s)
 
 ==========================================
@@ -47,11 +47,11 @@ Dec 27 14:43:01 lab-vm sshd[36651]: pam_unix(sshd:session): session closed for u
 Dec 13 11:30:24 lab-vm sshd[8850]: Failed password for invalid user fakeuser from 127.0.0.1 port 55208 ssh2
 Dec 13 11:30:25 lab-vm sshd[8850]: Connection closed by invalid user fakeuser 127.0.0.1 port 55208 [preauth]
 Dec 13 11:30:25 lab-vm sshd[8855]: Invalid user fakeuser from 127.0.0.1 port 42762
-Dec 13 11:30:27 lab-vm sshd[8855]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=127.0.0.1
+Dec 13 11:30:27 lab-vm sshd[8855]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=127.0.0.1 
 Dec 13 11:30:30 lab-vm sshd[8855]: Failed password for invalid user fakeuser from 127.0.0.1 port 42762 ssh2
 Dec 13 11:30:31 lab-vm sshd[8855]: Connection closed by invalid user fakeuser 127.0.0.1 port 42762 [preauth]
 Dec 13 11:30:31 lab-vm sshd[8858]: Invalid user fakeuser from 127.0.0.1 port 42776
-Dec 13 11:30:45 lab-vm sshd[8858]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=127.0.0.1
+Dec 13 11:30:45 lab-vm sshd[8858]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=127.0.0.1 
 Dec 13 11:30:47 lab-vm sshd[8858]: Failed password for invalid user fakeuser from 127.0.0.1 port 42776 ssh2
 Dec 13 11:30:48 lab-vm sshd[8858]: Connection closed by invalid user fakeuser 127.0.0.1 port 42776 [preauth]
 

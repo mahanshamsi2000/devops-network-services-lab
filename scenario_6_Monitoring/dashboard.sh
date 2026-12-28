@@ -32,7 +32,7 @@ show_dashboard() {
     printf "Active TCP/UDP sockets: "
     ss -H -ntu | wc -l
     echo
-    ss -H -tun | head -n 8
+    ss -H -tun | head -n 8 || true
     echo
 
     echo "---------------- LISTENING PORTS ----------------------------"

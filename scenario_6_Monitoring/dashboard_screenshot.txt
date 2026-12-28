@@ -59,3 +59,7 @@ OUTPUT EXPLANATION
 The dashboard refreshes every 10 seconds and can be stopped with
 Ctrl+C. This file records a real sample from the lab environment;
 values may change between refreshes.
+
+SCREENSHOTS (the output does not fit on one screen, so there are two)
+  scenario_6_Monitoring_dashboard_screenshot1.png
+  scenario_6_Monitoring_dashboard_screenshot2.png
