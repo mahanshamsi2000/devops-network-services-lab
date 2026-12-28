@@ -1,0 +1,21 @@
+; Zone file for example.local  (Scenario 4 / Q4.4)
+$TTL 604800                       ; default TTL: 1 week
+@   IN  SOA ns1.example.local. admin.example.local. (
+            2026122801 ; Serial  (YYYYMMDDnn: increase on every change)
+            604800     ; Refresh (secondaries check for updates)
+            86400      ; Retry   (after a failed refresh)
+            2419200    ; Expire  (secondaries stop answering after 4 weeks)
+            604800 )   ; Negative cache TTL
+
+; Name server
+@       IN  NS      ns1.example.local.
+
+; Address records (RFC 5737 documentation addresses)
+ns1     IN  A       192.0.2.2
+@       IN  A       192.0.2.10
+www     IN  A       192.0.2.10
+mail    IN  A       192.0.2.20
+ftp     IN  A       192.0.2.30
+
+; Mail exchanger (the target must be a name with an A record, not an IP)
+@       IN  MX  10  mail.example.local.

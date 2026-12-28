@@ -1,0 +1,105 @@
+==============================================================================
+ Scenario 4 / Q4.4 - BIND DNS Server Configuration for example.local
+==============================================================================
+Files:  named.conf.local  (zone declaration)
+        db.example.local  (zone file with the records)
+The exercise marks this question as theoretical. The configuration was
+nevertheless loaded into a real BIND 9 server (Docker image ubuntu/bind9, port
+5354 on loopback only) and queried with dig, so everything below was verified.
+
+1. NAME RESOLUTION IN ONE PARAGRAPH
+-----------------------------------
+BIND (named) is an authoritative DNS server: it holds the master copy of a zone
+and answers queries for it. "Authoritative" means it is the source of truth for
+example.local; it does not need to ask anybody else. A recursive resolver (what
+your laptop uses) would ask this server when it needs a name in that zone.
+Here recursion is disabled ("recursion no"): this server answers only for its own zone.
+
+2. named.conf.local
+-------------------
+  zone "example.local" {
+      type master;                          primary server for the zone
+      file "/etc/bind/db.example.local";    where the records are stored
+      allow-transfer { none; };             nobody may copy the zone (no secondary)
+  };
+On Ubuntu this file is included by /etc/bind/named.conf. A secondary server would use
+"type slave" (or "secondary"), "masters { <primary IP>; };", and the primary would list
+it in allow-transfer / also-notify.
+
+3. db.example.local  (record by record)
+---------------------------------------
+$TTL 604800
+    Default TTL (1 week) for records without their own TTL.
+@ IN SOA ns1.example.local. admin.example.local. ( 2026122801 604800 86400 2419200 604800 )
+    "@" means the zone origin, example.local. Fields in order:
+      ns1.example.local.     primary name server
+      admin.example.local.   responsible mailbox, written with a dot instead of "@"
+                             (it means admin@example.local)
+      2026122801  serial: format YYYYMMDDnn; MUST be increased after every edit,
+                  because secondaries only re-copy the zone when the serial grows
+      604800      refresh: how often secondaries check the serial
+      86400       retry: how soon they retry after a failed check
+      2419200     expire: after 4 weeks without contact a secondary stops answering
+      604800      negative-cache TTL: how long "name does not exist" may be cached
+@ IN NS ns1.example.local.
+    The zone's name server (NS record).
+ns1  IN A 192.0.2.2
+    Glue address for the name server. An NS record points to a NAME, so that name
+    needs an address record. This record is missing in the exercise hint.
+@    IN A 192.0.2.10     example.local itself
+www  IN A 192.0.2.10     web server
+mail IN A 192.0.2.20     mail server
+ftp  IN A 192.0.2.30     FTP server. Required by the exercise, missing in the hint.
+@ IN MX 10 mail.example.local.
+    Mail for example.local goes to mail.example.local; 10 is the priority (lower is
+    tried first). The target must be a hostname with an A record, never an IP address.
+
+Addresses use 192.0.2.0/24, reserved for documentation (RFC 5737).
+Syntax trap: names without a final dot are relative and get the origin appended.
+"mail.example.local." (with dot) is absolute; "mail.example.local" (without) would
+become mail.example.local.example.local.
+
+A note on the .local suffix: .local is reserved for multicast DNS (mDNS, RFC 6762).
+Linux resolvers may send *.local names to mDNS instead of unicast DNS, so a normal
+client might not find these records even when the server is correct. That is why the
+tests below ask the server directly (dig -p 5354 @127.0.0.1). For a real internal
+domain, use a name you own (corp.example.com) or the reserved suffix .internal.
+
+4. VALIDATION (real results from the lab)
+-----------------------------------------
+Tools:   named-checkzone example.local db.example.local     (zone syntax)
+         named-checkconf -z /etc/bind/named.conf            (config and zone loading)
+Results: zone example.local/IN: loaded serial 2026122801   -> OK
+
+Server started in a container; queries sent with: dig -p 5354 @127.0.0.1 <name> <type>
+  www.example.local   A    192.0.2.10
+  mail.example.local  A    192.0.2.20
+  ftp.example.local   A    192.0.2.30
+  ns1.example.local   A    192.0.2.2
+  example.local       MX   10 mail.example.local.
+  example.local       NS   ns1.example.local.
+  example.local       SOA  ns1.example.local. admin.example.local. 2026122801 604800 86400 2419200 604800
+  nope.example.local  A    status: NXDOMAIN, flags: qr aa rd   (authoritative "does not exist")
+
+Mistakes met on the way (useful for troubleshooting):
+  * A server that is NOT authoritative for the zone answers "status: REFUSED". We saw it
+    when a stale named.conf.local (another zone) was mounted, so example.local was never
+    loaded. Always check the log for "loaded serial".
+  * A file owned by root could not be overwritten by a normal user ("Permission denied");
+    check ownership with ls -l when an edit silently has no effect.
+
+5. INSTALLING ON A REAL UBUNTU SERVER
+-------------------------------------
+  sudo apt install bind9 bind9-utils
+  sudo cp named.conf.local /etc/bind/ ; sudo cp db.example.local /etc/bind/
+  sudo named-checkconf -z && sudo named-checkzone example.local /etc/bind/db.example.local
+  sudo systemctl reload named        (service name on Ubuntu 22.04: named / bind9)
+  dig @127.0.0.1 www.example.local A
+After every edit: increase the serial, check, reload.
+
+6. SECURITY NOTES
+-----------------
+* Disable recursion on authoritative servers (open resolvers are abused for DDoS
+  amplification). Restrict zone transfers (allow-transfer) to known secondaries.
+* Keep at least two name servers in different networks in production.
+* Hide the version (version "none";) and consider DNSSEC to sign the zone.

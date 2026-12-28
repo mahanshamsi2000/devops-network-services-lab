@@ -158,3 +158,8 @@ Q1.4 evidence-linked best practices, Q5.1 key comparison and `~/.ssh/config` pat
 - **What:** Verified the short-TTL anomaly by querying the upstream resolver directly (TTL 5 even without the local cache, while the same name had TTL 300 over DoH). Noticed that a "first" query can already be cached (1 ms) and softened the script comment. CDN document uses real headers from three sites, including a Cloudflare-fronted URL that answered 403 to HEAD, reported as is.
 - **Why:** Claims in the documents match what was measured, and uncertainty is labelled as interpretation.
 - **Instructor-facing:** yes
+
+### [Q4.4] Theory question verified on a real BIND server
+- **What:** Added the records the exercise requires but the hint omits (`ftp`, and an A record for `ns1`), validated with `named-checkzone`/`named-checkconf -z`, ran the zone in a disposable BIND container on loopback and queried it with dig, including an NXDOMAIN with the `aa` flag. Documented the `.local`/mDNS pitfall.
+- **Why:** The hint zone would fail `named-checkzone`-style review; running it proves the answer instead of claiming it. A stale config mounted by mistake produced `REFUSED`, which is documented as a troubleshooting lesson.
+- **Instructor-facing:** yes
