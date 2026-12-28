@@ -1,5 +1,5 @@
 HTTP Methods Testing Report
-Date: Sun Dec 27 03:23:10 PM EST 2026
+Date: Sun Dec 27 08:55:10 PM EST 2026
 ===================================
 
 Method: GET
@@ -7,6 +7,31 @@ URL: https://jsonplaceholder.typicode.com/posts/1
 Expected Status: 200
 Actual Status: 200
 Result: PASS
+Response Headers:
+HTTP/2 200 
+date: Mon, 28 Dec 2026 01:55:10 GMT
+content-type: application/json; charset=utf-8
+content-length: 292
+access-control-allow-credentials: true
+cache-control: max-age=43200
+etag: W/"124-yiKdLzqO5gfBrJFrcdJ8Yq0LGnU"
+expires: -1
+pragma: no-cache
+vary: Origin, Accept-Encoding
+x-content-type-options: nosniff
+x-powered-by: Express
+x-ratelimit-limit: 3600000
+x-ratelimit-remaining: 3599999
+x-ratelimit-reset: 1790812826
+age: 5649
+accept-ranges: bytes
+cf-cache-status: HIT
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=V6Ch0Mz148P%2Fn3CvR0TlVdQXFiJvnIR%2BavVlNFdISH%2BzeKwTgw6UuDXxk7ELG5%2BjrJpnMlZYk%2FY5vOjMathuFr6CCVX8XcHbxUCLXWUDzKYD5DLF5D%2BpKo2nJCR6TXoN9mqsQKn4n9Yt4Gsj%2FvUZ"}]}
+server: cloudflare
+cf-ray: a70cf0f72b16db9d-FRA
+alt-svc: h3=":443"; ma=86400
+
 Response Body:
 {
   "userId": 1,
@@ -21,6 +46,31 @@ URL: https://jsonplaceholder.typicode.com/posts
 Expected Status: 201
 Actual Status: 201
 Result: PASS
+Response Headers:
+HTTP/2 201 
+date: Mon, 28 Dec 2026 01:55:11 GMT
+content-type: application/json; charset=utf-8
+content-length: 81
+location: https://jsonplaceholder.typicode.com/posts/101
+access-control-allow-credentials: true
+access-control-expose-headers: Location
+cache-control: no-cache
+etag: W/"51-SuJVjBjJZpifGBswEFiI3fc9JUA"
+expires: -1
+pragma: no-cache
+vary: Origin, X-HTTP-Method-Override, Accept-Encoding
+x-content-type-options: nosniff
+x-powered-by: Express
+x-ratelimit-limit: 3600000
+x-ratelimit-remaining: 3599999
+x-ratelimit-reset: 1798425548
+cf-cache-status: DYNAMIC
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=NjLKZQBEFTBzi4%2FAcBkz6xVmZU739J6PGa9Qwh5LoR8wGK1sgxTCnLQ6ZpJVZtXwRRP6DccOFYYtig3A9Cz6jQpqO38HbutSqYqhqs7s4WDltcyx8jfnV3YMR9LQTLt563yi7sPBLUfHsTsEUIRr"}]}
+server: cloudflare
+cf-ray: a70cf0f9cfe5be49-FRA
+alt-svc: h3=":443"; ma=86400
+
 Response Body:
 {
   "title": "DevOps Lab",
@@ -35,6 +85,29 @@ URL: https://jsonplaceholder.typicode.com/posts/1
 Expected Status: 200
 Actual Status: 200
 Result: PASS
+Response Headers:
+HTTP/2 200 
+date: Mon, 28 Dec 2026 01:55:12 GMT
+content-type: application/json; charset=utf-8
+content-length: 82
+access-control-allow-credentials: true
+cache-control: no-cache
+etag: W/"52-z9RbNsKRnfiSj6naAysdGNyReKo"
+expires: -1
+pragma: no-cache
+vary: Origin, Accept-Encoding
+x-content-type-options: nosniff
+x-powered-by: Express
+x-ratelimit-limit: 3600000
+x-ratelimit-remaining: 3599998
+x-ratelimit-reset: 1798425548
+cf-cache-status: DYNAMIC
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=Bd8PVUtuQmf6m0ATF3Nux9Zo2dFJOr41rY2Q9wXEBO1LHytCCNAxxUhneyD9%2F4PS44f40965YWEsB8ZuogxztA%2BlPU2vU%2FYL66fNMFBrzKdWUQv%2Fd4Qu7D2xYJL5hNLzbBI%2B3eminzGnTbwzaMd7"}]}
+server: cloudflare
+cf-ray: a70cf1002b2471bf-FRA
+alt-svc: h3=":443"; ma=86400
+
 Response Body:
 {
   "id": 1,
@@ -49,6 +122,29 @@ URL: https://jsonplaceholder.typicode.com/posts/1
 Expected Status: 200
 Actual Status: 200
 Result: PASS
+Response Headers:
+HTTP/2 200 
+date: Mon, 28 Dec 2026 01:55:13 GMT
+content-type: application/json; charset=utf-8
+content-length: 2
+access-control-allow-credentials: true
+cache-control: no-cache
+etag: W/"2-vyGp6PvFo4RvsFtPoIWeCReyIC8"
+expires: -1
+pragma: no-cache
+vary: Origin, Accept-Encoding
+x-content-type-options: nosniff
+x-powered-by: Express
+x-ratelimit-limit: 3600000
+x-ratelimit-remaining: 3599997
+x-ratelimit-reset: 1798425548
+cf-cache-status: DYNAMIC
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=uzJJnCUkhe97gcDatz8Kv5v3YzD%2BGWvoV%2FiQZkvDZABspjL9IiQnAMHxgjkfTOFjVE244EanwTeOcJtMGU1WqsPifanelg%2Fo4g7k1cBdDjuJr9LCAJgGxNwxcLdveqsk99Ifi4i9%2FynBr8UK5MwZ"}]}
+server: cloudflare
+cf-ray: a70cf1062bdfbbce-FRA
+alt-svc: h3=":443"; ma=86400
+
 Response Body:
 {}
 -----------------------------------
@@ -58,6 +154,30 @@ URL: https://jsonplaceholder.typicode.com/posts/999999
 Expected Status: 404
 Actual Status: 404
 Result: PASS
+Response Headers:
+HTTP/2 404 
+date: Mon, 28 Dec 2026 01:55:13 GMT
+content-type: application/json; charset=utf-8
+content-length: 2
+access-control-allow-credentials: true
+cache-control: max-age=43200
+etag: W/"2-vyGp6PvFo4RvsFtPoIWeCReyIC8"
+expires: -1
+pragma: no-cache
+vary: Origin, Accept-Encoding
+x-content-type-options: nosniff
+x-powered-by: Express
+x-ratelimit-limit: 3600000
+x-ratelimit-remaining: 3599999
+x-ratelimit-reset: 1798400348
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+age: 23863
+cf-cache-status: HIT
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=IZnFgR822Yy9vukxKX5oOmFt9%2Fz4Jq7hKvjceNz%2BDs2ArdC52fvRF3gAGm0OukiGaf8WytS2ED3RjsO9gkcTuZ%2BwNiS2Yyouuh5ZyUiA7ZPW3XfBBRQxj9V7RBuqLKbTAfLd7yi%2BabwFxVQveJiE"}]}
+server: cloudflare
+cf-ray: a70cf10a9c79d26e-FRA
+alt-svc: h3=":443"; ma=86400
+
 Response Body:
 {}
 -----------------------------------
@@ -67,6 +187,14 @@ URL: http://127.0.0.1:8080/crash
 Expected Status: 500
 Actual Status: 500
 Result: PASS
+Response Headers:
+HTTP/1.0 500 Internal Server Error
+Server: LabHTTP/1.0 Python/3.10.12
+Date: Mon, 28 Dec 2026 01:55:13 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 35
+X-Content-Type-Options: nosniff
+
 Response Body:
 <h1>500 Internal Server Error</h1>
 

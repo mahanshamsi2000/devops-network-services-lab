@@ -5,8 +5,9 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPORT="$SCRIPT_DIR/http_methods_report.txt"
 TMP_BODY="$(mktemp)"
+TMP_HEADERS="$(mktemp)"
 
-trap 'rm -f "$TMP_BODY"' EXIT
+trap 'rm -f "$TMP_BODY" "$TMP_HEADERS"' EXIT
 
 API="https://jsonplaceholder.typicode.com"
 LOCAL_SERVER="http://127.0.0.1:8080"
@@ -31,7 +32,7 @@ test_request() {
         STATUS=$(curl -sS \
             --connect-timeout 5 \
             --max-time 15 \
-            -o "$TMP_BODY" \
+            -D "$TMP_HEADERS" -o "$TMP_BODY" \
             -w "%{http_code}" \
             -X "$METHOD" \
             -H "Content-Type: application/json" \
@@ -41,7 +42,7 @@ test_request() {
         STATUS=$(curl -sS \
             --connect-timeout 5 \
             --max-time 15 \
-            -o "$TMP_BODY" \
+            -D "$TMP_HEADERS" -o "$TMP_BODY" \
             -w "%{http_code}" \
             -X "$METHOD" \
             "$URL") || STATUS="000"
@@ -64,6 +65,8 @@ test_request() {
         echo "Expected Status: $EXPECTED"
         echo "Actual Status: $STATUS"
         echo "Result: $RESULT"
+        echo "Response Headers:"
+        grep -vi "^set-cookie:" "$TMP_HEADERS" | tr -d "\r"
         echo "Response Body:"
         head -c 500 "$TMP_BODY"
         echo
