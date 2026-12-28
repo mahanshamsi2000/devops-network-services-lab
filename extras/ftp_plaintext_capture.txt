@@ -1,0 +1,5 @@
+FTP capture on loopback (fake credentials): the password travels in plain text
+USER alice
+USER alice
+PASS DemoPassw0rd
+PASS DemoPassw0rd

@@ -62,7 +62,7 @@ t "3. root login with the same key (expected: Permission denied)" \
 t "4. unknown user (expected: Permission denied)" \
   "ssh $SO -i ~/.ssh/id -o IdentitiesOnly=yes -o BatchMode=yes hacker@127.0.0.1 true"
 t "5. port forwarding disabled (open a -L tunnel, then use it; expected: channel refused)" \
-  "ssh $SO -i ~/.ssh/id -o IdentitiesOnly=yes -o BatchMode=yes -f -N -L 18080:127.0.0.1:2222 lab@127.0.0.1; sleep 1; ssh-keyscan -T 3 -p 18080 127.0.0.1 2>&1 | head -2; echo '(no SSH banner above = forwarded connection was refused)'; pkill -f 'ssh .*-L 18080' || true"
+  "ssh $SO -i ~/.ssh/id -o IdentitiesOnly=yes -o BatchMode=yes -f -N -L 18080:127.0.0.1:2222 lab@127.0.0.1; sleep 1; ssh-keyscan -T 3 -p 18080 127.0.0.1 2>&1 | head -2; echo '(no SSH banner above = forwarded connection was refused)'; pkill -x ssh || true"
 
 echo; echo "### sshd log (failed attempts, as seen by monitoring)"
 "${DOCKER[@]}" exec -u root "$CTR" bash -c "grep -E 'Accepted|Failed|Invalid user|not allowed|refused|administratively|Connection closed' /var/log/sshd_test.log | cut -c1-150 | tail -15"

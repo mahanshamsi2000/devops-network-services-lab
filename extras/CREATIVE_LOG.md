@@ -133,13 +133,6 @@ Q1.4 evidence-linked best practices, Q5.1 key comparison and `~/.ssh/config` pat
 ### [Q3.1] Both options delivered, isolated and tested
 - **What:** Python server serving only `site/` (path traversal blocked, `/crash` for a deliberate 500) and an Nginx virtual host (default_server 444, custom 404/50x pages, security headers, hidden files denied) tested in a read-only-mounted Docker container instead of installing Nginx.
 - **Why:** Avoids the "serve the current directory" pitfall seen in Q1.3, produces a real 500 for Q3.2 (public APIs never return one), and shows how Host-header virtual hosts are chosen.
-- **Instructor-facing:** yes
-
-## Scenario 3 - HTTP
-
-### [Q3.1] Both options delivered, isolated and tested
-- **What:** Python server serving only `site/` (path traversal blocked, `/crash` for a deliberate 500) and an Nginx virtual host (default_server 444, custom 404/50x pages, security headers, hidden files denied) tested in a read-only-mounted Docker container instead of installing Nginx.
-- **Why:** Avoids the "serve the current directory" pitfall seen in Q1.3, produces a real 500 for Q3.2 (public APIs never return one), and shows how Host-header virtual hosts are chosen.
 - **Also learned:** a leftover background server from an earlier test kept port 8080 busy and the new one exited; the guide output must come from a fresh server, so stale processes are checked before every regeneration.
 - **Instructor-facing:** yes
 
@@ -163,3 +156,23 @@ Q1.4 evidence-linked best practices, Q5.1 key comparison and `~/.ssh/config` pat
 - **What:** Added the records the exercise requires but the hint omits (`ftp`, and an A record for `ns1`), validated with `named-checkzone`/`named-checkconf -z`, ran the zone in a disposable BIND container on loopback and queried it with dig, including an NXDOMAIN with the `aa` flag. Documented the `.local`/mDNS pitfall.
 - **Why:** The hint zone would fail `named-checkzone`-style review; running it proves the answer instead of claiming it. A stale config mounted by mistake produced `REFUSED`, which is documented as a troubleshooting lesson.
 - **Instructor-facing:** yes
+
+## Scenario 2 - FTP
+- [Q2.1] Two modes (authenticated and anonymous download-only), start/stop actions, localhost only.
+- [Q2.2] Script keeps the password off the command line and verifies the round trip with cmp.
+- [Extras] FTP password visible in a tcpdump capture (ftp_plaintext_capture.txt).
+
+## Scenario 6 - Monitoring
+- [Q6.2] Events from several log files are sorted by timestamp before taking the latest 10.
+
+## Scenario 7 - Troubleshooting
+- [Q7.2] The script reports bottlenecks from measured values, not only general advice.
+- [Q7.3] Two timeout types simulated: SSH banner exchange and TCP connect (firewall DROP).
+
+## Final review fixes (what and why)
+- [Q2.1] setup_ftp.sh skips apt when vsftpd is already installed. Why: a busy apt lock stopped the setup and left the service down.
+- [Q3.2] Response headers added to the report. Why: the exercise requires them.
+- [Q5.3] sshd test no longer exits 143. Why: pkill -f also matched the shell that ran it.
+- [Q6.1-6.2] Output paths are relative to the script. Why: scripts must work from any directory.
+- [Q6.2] IPs in address=... fields (DHCP leases) are counted. Why: only 127.0.0.1 was reported before.
+- [Q7.3] TCP timeout is produced with a temporary iptables DROP rule. Why: on this VM a reserved test address (192.0.2.1) accepted the connection, so it did not prove a TCP timeout.

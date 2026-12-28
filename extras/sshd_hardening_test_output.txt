@@ -1,4 +1,4 @@
-Hardened sshd live test   (2026-12-27 15:02:08)   (container, port 2222, settings from sshd_config_hardened)
+Hardened sshd live test   (2026-12-27 21:09:08)   (container, port 2222, settings from sshd_config_hardened)
 
 $ 1. key login as lab (expected: success)
 KEY LOGIN OK as lab
@@ -19,24 +19,23 @@ $ 5. port forwarding disabled (open a -L tunnel, then use it; expected: channel 
 127.0.0.1: Connection closed by remote host
 127.0.0.1: Connection closed by remote host
 (no SSH banner above = forwarded connection was refused)
-[exit code: 143]
 
 ### sshd log (failed attempts, as seen by monitoring)
-Accepted key ED25519 SHA256:00cJZkHlpwaRiZNvfI4bg0S7t1YGHA3aPQLvjs5UbLI found at /home/lab/.ssh/authorized_keys:1
-Accepted publickey for lab from 127.0.0.1 port 53242 ssh2: ED25519 SHA256:00cJZkHlpwaRiZNvfI4bg0S7t1YGHA3aPQLvjs5UbLI
-Connection closed by authenticating user lab 127.0.0.1 port 53250 [preauth]
+Accepted key ED25519 SHA256:g5MBLc3HrZftZ453nUzIN7Kp71O7iQx4X19r15XMquk found at /home/lab/.ssh/authorized_keys:1
+Accepted publickey for lab from 127.0.0.1 port 37224 ssh2: ED25519 SHA256:g5MBLc3HrZftZ453nUzIN7Kp71O7iQx4X19r15XMquk
+Connection closed by authenticating user lab 127.0.0.1 port 37230 [preauth]
 User root from 127.0.0.1 not allowed because not listed in AllowUsers
-Connection closed by invalid user root 127.0.0.1 port 53256 [preauth]
-Invalid user hacker from 127.0.0.1 port 53262
-Connection closed by invalid user hacker 127.0.0.1 port 53262 [preauth]
-Accepted key ED25519 SHA256:00cJZkHlpwaRiZNvfI4bg0S7t1YGHA3aPQLvjs5UbLI found at /home/lab/.ssh/authorized_keys:1
-Accepted key ED25519 SHA256:00cJZkHlpwaRiZNvfI4bg0S7t1YGHA3aPQLvjs5UbLI found at /home/lab/.ssh/authorized_keys:1
-Accepted publickey for lab from 127.0.0.1 port 53268 ssh2: ED25519 SHA256:00cJZkHlpwaRiZNvfI4bg0S7t1YGHA3aPQLvjs5UbLI
-refused local port forward: originator 127.0.0.1 port 40928, target 127.0.0.1 port 2222
-refused local port forward: originator 127.0.0.1 port 40932, target 127.0.0.1 port 2222
-refused local port forward: originator 127.0.0.1 port 40938, target 127.0.0.1 port 2222
-refused local port forward: originator 127.0.0.1 port 40952, target 127.0.0.1 port 2222
-refused local port forward: originator 127.0.0.1 port 40962, target 127.0.0.1 port 2222
+Connection closed by invalid user root 127.0.0.1 port 37242 [preauth]
+Invalid user hacker from 127.0.0.1 port 37256
+Connection closed by invalid user hacker 127.0.0.1 port 37256 [preauth]
+Accepted key ED25519 SHA256:g5MBLc3HrZftZ453nUzIN7Kp71O7iQx4X19r15XMquk found at /home/lab/.ssh/authorized_keys:1
+Accepted key ED25519 SHA256:g5MBLc3HrZftZ453nUzIN7Kp71O7iQx4X19r15XMquk found at /home/lab/.ssh/authorized_keys:1
+Accepted publickey for lab from 127.0.0.1 port 37260 ssh2: ED25519 SHA256:g5MBLc3HrZftZ453nUzIN7Kp71O7iQx4X19r15XMquk
+refused local port forward: originator 127.0.0.1 port 51228, target 127.0.0.1 port 2222
+refused local port forward: originator 127.0.0.1 port 51242, target 127.0.0.1 port 2222
+refused local port forward: originator 127.0.0.1 port 51246, target 127.0.0.1 port 2222
+refused local port forward: originator 127.0.0.1 port 51262, target 127.0.0.1 port 2222
+refused local port forward: originator 127.0.0.1 port 51274, target 127.0.0.1 port 2222
 
 ### counting failed attempts per user (technique for Q5.3 monitoring)
       1 root
