@@ -28,5 +28,5 @@ TX bytes: 7979017
 Active TCP/UDP sockets: 3
 Top 5 observed remote IPs:
 104.16.123.96
-192.168.75.2
+192.0.2.2
 4.163.8.144

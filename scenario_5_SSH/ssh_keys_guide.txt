@@ -55,7 +55,7 @@ ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDo2/fhShaHwcKQEObu4uMyD7bNpW4cZMKKMkiAXi60
 
 --- RFC 4716 format ---
 ---- BEGIN SSH2 PUBLIC KEY ----
-Comment: "2048-bit RSA, converted by mahan@mahan-virtual-machine from "
+Comment: "2048-bit RSA, converted by mahan@lab-vm from "
 AAAAB3NzaC1yc2EAAAADAQABAAABAQDo2/fhShaHwcKQEObu4uMyD7bNpW4cZMKKMkiAXi
 60lGRyhK3Mk4pwKCjDYF4hBirRPJasgdpEudAL5a+uc25vFZhOtEcNlUaFmAdH3oxVtNvZ
 x/58E9tcGJRfuwG092QIkLVciMoicXCeR0dAf6hB9XqNumpXDffiTipQmo2dpywnaTkz07
@@ -92,8 +92,8 @@ Command (password authentication explicitly disabled, so success proves key auth
 passwordless login OK as mahan
 
 Verbose proof of the method used:
-Offering public key: /home/mahan/.ssh/lab_rsa RSA SHA256:iNMcUM4nQOWusdVBodDh/8D6UMvyoITOn2DAk5mW+1M explicit
-Server accepts key: /home/mahan/.ssh/lab_rsa RSA SHA256:iNMcUM4nQOWusdVBodDh/8D6UMvyoITOn2DAk5mW+1M explicit
+Offering public key: /home/user/.ssh/lab_rsa RSA SHA256:iNMcUM4nQOWusdVBodDh/8D6UMvyoITOn2DAk5mW+1M explicit
+Server accepts key: /home/user/.ssh/lab_rsa RSA SHA256:iNMcUM4nQOWusdVBodDh/8D6UMvyoITOn2DAk5mW+1M explicit
 Authenticated to localhost ([127.0.0.1]:22) using "publickey".
 
 6. SSH CONFIG FILE (~/.ssh/config)

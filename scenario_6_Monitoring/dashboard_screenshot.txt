@@ -1,14 +1,14 @@
 NETWORK MONITORING DASHBOARD - SAMPLE OUTPUT
 ============================================
 
-Host: mahan-virtual-machine
+Host: lab-vm
 Snapshot time: 2026-12-27 17:46:10
 Refresh interval: 10 seconds
 
 1. NETWORK INTERFACES AND IP ADDRESSES
 --------------------------------------
 lo       UNKNOWN   127.0.0.1/8
-ens33    UP        192.168.75.138/24
+ens33    UP        192.0.2.138/24
 docker0  DOWN      172.17.0.1/16
 
 2. ACTIVE CONNECTIONS
@@ -16,8 +16,8 @@ docker0  DOWN      172.17.0.1/16
 Active TCP/UDP sockets: 2
 
 Observed:
-- UDP DHCP socket: 192.168.75.138:68 -> 192.168.75.254:67
-- TCP CLOSE-WAIT: 192.168.75.138:60942 -> 91.189.91.81:80
+- UDP DHCP socket: 192.0.2.138:68 -> 192.0.2.254:67
+- TCP CLOSE-WAIT: 192.0.2.138:60942 -> 91.189.91.81:80
 
 3. LISTENING PORTS
 ------------------
@@ -35,14 +35,14 @@ Note: BIND may show multiple sockets for the same service and port.
 
 4. DNS CONFIGURATION
 --------------------
-ens33 DNS server: 192.168.75.2
+ens33 DNS server: 192.0.2.2
 Local resolver:   127.0.0.53
 
 5. LATEST 5 SYSTEM LOG ENTRIES
 ------------------------------
 The dashboard displayed the five latest entries from /var/log/syslog.
 They included GNOME messages, a CRON event, and a NetworkManager
-DHCP lease event for ens33 (192.168.75.138).
+DHCP lease event for ens33 (192.0.2.138).
 
 OUTPUT EXPLANATION
 ------------------
