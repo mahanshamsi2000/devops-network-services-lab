@@ -173,3 +173,13 @@ ls -ld /home/ftpuser /home/ftpuser/upload
 Check listening port:
 
 sudo ss -lntp | grep ':21'
+
+11. Anonymous Access
+--------------------
+The exercise asks for anonymous access, while its hint shows anonymous_enable=NO,
+so both modes are provided:
+  vsftpd.conf            authenticated users only (recommended)
+  vsftpd_anonymous.conf  anonymous, download-only, localhost only
+Switch:  sudo bash setup_ftp.sh install-anonymous | install
+Service: sudo bash setup_ftp.sh start|stop|restart|status
+Real output: ftp_anonymous_output.txt, ftp_test_output.txt

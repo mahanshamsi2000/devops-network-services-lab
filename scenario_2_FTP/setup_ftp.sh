@@ -7,6 +7,14 @@ FTP_UPLOAD="${FTP_HOME}/upload"
 CONFIG_SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/vsftpd.conf"
 CONFIG_TARGET="/etc/vsftpd.conf"
 
+# Actions: install (default) | install-anonymous | start | stop | restart | status
+case "${1:-install}" in
+    install) ;;
+    install-anonymous) CONFIG_SOURCE="${CONFIG_SOURCE%.conf}_anonymous.conf" ;;
+    start|stop|restart|status) systemctl --no-pager "$1" vsftpd; exit ;;
+    *) echo "Usage: sudo bash $0 [install|install-anonymous|start|stop|restart|status]" >&2; exit 2 ;;
+esac
+
 if [[ "${EUID}" -ne 0 ]]; then
     echo "Please run this script with sudo:"
     echo "sudo bash $0"
@@ -24,8 +32,8 @@ if [[ ! -f "${CONFIG_SOURCE}" ]]; then
 fi
 
 echo "[1/6] Installing vsftpd..."
-apt-get update
-DEBIAN_FRONTEND=noninteractive apt-get install -y vsftpd
+command -v vsftpd >/dev/null || apt-get update
+command -v vsftpd >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y vsftpd
 
 echo "[2/6] Creating dedicated FTP user if needed..."
 if ! id "${FTP_USER}" >/dev/null 2>&1; then
@@ -59,5 +67,5 @@ echo "FTP setup completed."
 echo "Server binding: 127.0.0.1:21"
 echo "FTP user: ${FTP_USER}"
 echo "Upload directory: ${FTP_UPLOAD}"
-echo "Anonymous access: disabled"
+echo "Anonymous access: $(grep -m1 "^anonymous_enable=" "$CONFIG_TARGET" | cut -d= -f2)"
 echo "Note: FTP is unencrypted. Use SFTP or SCP outside this local lab."

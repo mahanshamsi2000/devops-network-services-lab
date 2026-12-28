@@ -1,0 +1,15 @@
+FTP server: 127.0.0.1   user: ftpuser   remote directory: upload
+
+
+[1/4] Listing remote files...
+-rw-r--r--    1 ftp      ftp            50 Dec 28 01:25 ftp_upload_test.txt
+-rw-rw-r--    1 ftp      ftp             0 Dec 27 21:00 permission_test.txt
+
+[2/4] Uploading file...
+Uploaded /tmp/ftp_upload_test.txt as ftp_upload_test.txt
+
+[3/4] Downloading file...
+Saved to /tmp/ftp_download_test.txt
+
+[4/4] Comparing source and downloaded files...
+PASS: Upload and download verified.

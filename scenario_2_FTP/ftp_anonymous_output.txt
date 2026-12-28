@@ -1,0 +1,15 @@
+-rw-r--r--    1 0        0              33 Dec 28 01:57 welcome.txt
+Welcome to the anonymous FTP lab
+○ vsftpd.service - vsftpd FTP server
+     Loaded: loaded (/lib/systemd/system/vsftpd.service; enabled; vendor preset: enabled)
+     Active: inactive (dead) since Sun 2026-12-27 20:57:43 EST; 31ms ago
+    Process: 48469 ExecStartPre=/bin/mkdir -p /var/run/vsftpd/empty (code=exited, status=0/SUCCESS)
+    Process: 48470 ExecStart=/usr/sbin/vsftpd /etc/vsftpd.conf (code=killed, signal=TERM)
+   Main PID: 48470 (code=killed, signal=TERM)
+        CPU: 105ms
+
+Dec 27 20:57:38 mahan-virtual-machine systemd[1]: Starting vsftpd FTP server...
+Dec 27 20:57:38 mahan-virtual-machine systemd[1]: Started vsftpd FTP server.
+Dec 27 20:57:43 mahan-virtual-machine systemd[1]: Stopping vsftpd FTP server...
+Dec 27 20:57:43 mahan-virtual-machine systemd[1]: vsftpd.service: Deactivated successfully.
+Dec 27 20:57:43 mahan-virtual-machine systemd[1]: Stopped vsftpd FTP server.
