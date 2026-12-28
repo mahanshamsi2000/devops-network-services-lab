@@ -55,7 +55,7 @@ ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDo2/fhShaHwcKQEObu4uMyD7bNpW4cZMKKMkiAXi60
 
 --- RFC 4716 format ---
 ---- BEGIN SSH2 PUBLIC KEY ----
-Comment: "2048-bit RSA, converted by mahan@lab-vm from "
+Comment: "2048-bit RSA, converted by user@lab-vm from "
 AAAAB3NzaC1yc2EAAAADAQABAAABAQDo2/fhShaHwcKQEObu4uMyD7bNpW4cZMKKMkiAXi
 60lGRyhK3Mk4pwKCjDYF4hBirRPJasgdpEudAL5a+uc25vFZhOtEcNlUaFmAdH3oxVtNvZ
 x/58E9tcGJRfuwG092QIkLVciMoicXCeR0dAf6hB9XqNumpXDffiTipQmo2dpywnaTkz07
@@ -89,7 +89,7 @@ Here the "server" is this same VM (user@localhost, sshd listening on port 22).
 Command (password authentication explicitly disabled, so success proves key auth):
   ssh -i ~/.ssh/lab_rsa -o IdentitiesOnly=yes -o PasswordAuthentication=no user@localhost 'echo OK'
 
-passwordless login OK as mahan
+passwordless login OK as user
 
 Verbose proof of the method used:
 Offering public key: /home/user/.ssh/lab_rsa RSA SHA256:iNMcUM4nQOWusdVBodDh/8D6UMvyoITOn2DAk5mW+1M explicit

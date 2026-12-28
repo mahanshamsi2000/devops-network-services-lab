@@ -187,3 +187,11 @@ Content-Security-Policy and X-Frame-Options help improve browser security.
 Cache-Control determines how responses may be cached.
 HTTP status codes provide information about the result of each request.
 ========================================
+
+COMPARISON (final response of each site)
+Header                   github.com            google.com             stackoverflow.com (403 challenge)
+Content-Type             text/html utf-8       text/html ISO-8859-1   text/html UTF-8
+Server                   github.com            gws                    cloudflare
+Cache-Control            max-age=0, private    private                not sent
+X-Frame-Options          deny                  SAMEORIGIN             SAMEORIGIN
+Content-Security-Policy  enforced              report-only            enforced

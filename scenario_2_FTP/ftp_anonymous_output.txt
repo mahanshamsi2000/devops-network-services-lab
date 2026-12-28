@@ -8,8 +8,8 @@ Welcome to the anonymous FTP lab
    Main PID: 48470 (code=killed, signal=TERM)
         CPU: 105ms
 
-Dec 27 20:57:38 mahan-virtual-machine systemd[1]: Starting vsftpd FTP server...
-Dec 27 20:57:38 mahan-virtual-machine systemd[1]: Started vsftpd FTP server.
-Dec 27 20:57:43 mahan-virtual-machine systemd[1]: Stopping vsftpd FTP server...
-Dec 27 20:57:43 mahan-virtual-machine systemd[1]: vsftpd.service: Deactivated successfully.
-Dec 27 20:57:43 mahan-virtual-machine systemd[1]: Stopped vsftpd FTP server.
+Dec 27 20:57:38 lab-vm systemd[1]: Starting vsftpd FTP server...
+Dec 27 20:57:38 lab-vm systemd[1]: Started vsftpd FTP server.
+Dec 27 20:57:43 lab-vm systemd[1]: Stopping vsftpd FTP server...
+Dec 27 20:57:43 lab-vm systemd[1]: vsftpd.service: Deactivated successfully.
+Dec 27 20:57:43 lab-vm systemd[1]: Stopped vsftpd FTP server.
