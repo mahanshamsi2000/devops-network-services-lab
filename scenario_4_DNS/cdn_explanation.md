@@ -98,20 +98,60 @@ us, that holds the copy and has served it 1,008 times. `server: nginx` is probab
 origin's software, carried along in the cached headers. `stale-while-revalidate` lets the
 cache serve a slightly outdated copy while it refreshes in the background.
 
-### 4.3 The exercise hint URL (jsDelivr)
+### 4.3 The exercise hint URL (jsDelivr): HEAD versus GET
 
 ```
-$ curl -sI https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js
+$ curl -sI https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js      (HEAD request)
 HTTP/2 403
 server: cloudflare
 cf-ray: a70ca6d549bf18d4-FRA
+
+$ curl -s -o /dev/null -D - https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js   (GET, headers only)
+HTTP/2 200
+age: 101189
+x-served-by: cache-fra-etou8220144-FRA
+x-cache: HIT
 ```
 
-From this VM a plain `curl -I` (HEAD request) received `403 Forbidden` from the Cloudflare
-layer in front of jsDelivr, so no cache headers were returned. We did not determine the
-reason (it may be bot protection on HEAD requests or on the default curl user agent), so
-the two sites above are used as evidence instead. The answer still shows `server:
-cloudflare` and an FRA `cf-ray`, i.e. the CDN edge in Frankfurt.
+The same URL answered `403 Forbidden` to a HEAD request (`curl -I`) and `200` to a normal GET.
+So the exercise hint `curl -I` does not work for this URL from this VM. We did not find out
+why (a rule in front of the CDN that blocks HEAD is one possibility, but that is a guess). The
+GET shows the expected CDN evidence: `x-cache: HIT`, an `Age` of about 28 hours, and a
+Frankfurt cache node. Lesson: when a header check fails, try another HTTP method before
+concluding anything about the site.
+
+### 4.4 Live cache experiments
+
+Header lines end with a carriage return, so the commands below strip it with `tr -d '\r'`.
+
+Experiment A: does the cache copy age? Three requests, about two seconds apart, to the cdnjs file:
+
+```
+for i in 1 2 3; do curl -sI https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js \
+  | grep -iE '^(cf-cache-status|age)' | tr -d '\r' | tr '\n' ' '; echo; sleep 2; done
+
+cf-cache-status: HIT age: 2835852
+cf-cache-status: HIT age: 2835854
+cf-cache-status: HIT age: 2835857
+```
+
+`Age` keeps increasing and every answer is a `HIT`: the same stored copy is served repeatedly
+and never refetched from the origin.
+
+Experiment B: does a unique query string force a cache miss? We expected `MISS` then `HIT`.
+
+```
+u="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js?lab=$RANDOM$RANDOM"
+
+cf-cache-status: HIT age: 2835859
+cf-cache-status: HIT age: 2835861
+```
+
+Both answers were `HIT` and `Age` continued the sequence of experiment A, so this CDN
+served the same cached object despite the new query string. The expectation was wrong:
+for this host the query string is evidently not part of the cache key. Other CDNs and
+configurations do include it (a classic way to bypass a cache, and a classic cause of
+cache fragmentation), so cache-key behaviour must be checked per service.
 
 ## 5. How to tell whether a site uses a CDN
 
