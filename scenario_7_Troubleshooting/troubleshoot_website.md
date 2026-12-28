@@ -155,7 +155,7 @@ the website itself is reachable.
 Commands:
 
 ```bash
-ip route get 93.184.216.34
+ip route get "$(dig +short example.com A | head -n 1)"
 tracepath example.com
 ```
 

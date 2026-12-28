@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-OUTPUT="scenario_7_Troubleshooting/network_performance_diagnosis.txt"
+OUTPUT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/network_performance_diagnosis.txt"
 DNS_DOMAIN="example.com"
 MTU_TARGET="8.8.8.8"
 SERVERS=("1.1.1.1" "8.8.8.8" "9.9.9.9")
+FINDINGS=()
 
 for cmd in ping dig ip awk date grep tee; do
     command -v "$cmd" >/dev/null 2>&1 || {
@@ -82,6 +83,12 @@ INTERFACE_MTU=$(ip -o link show dev "$INTERFACE" |
 
         echo "Packet loss: ${LOSS}%"
         echo "Average latency: ${AVG} ms"
+        if [[ "$LOSS" == "N/A" || "$AVG" == "N/A" ]]; then
+            FINDINGS+=("No reply from $server: check connectivity or ICMP filtering.")
+        else
+            awk -v l="$LOSS" 'BEGIN {exit !(l > 0)}' && FINDINGS+=("Packet loss ${LOSS}% to $server.")
+            awk -v a="$AVG" 'BEGIN {exit !(a > 100)}' && FINDINGS+=("High latency to $server: ${AVG} ms (> 100 ms).")
+        fi
 
         if [[ "$LOSS" != "N/A" ]]; then
             if awk -v loss="$LOSS" 'BEGIN {exit !(loss > 0)}'; then
@@ -140,7 +147,23 @@ INTERFACE_MTU=$(ip -o link show dev "$INTERFACE" |
     fi
 
     echo
-    echo "4. POSSIBLE BOTTLENECK ANALYSIS"
+    echo "4. IDENTIFIED BOTTLENECKS"
+    echo "-------------------------"
+    if [[ "$DNS_STATUS" != "NOERROR" ]]; then
+        FINDINGS+=("DNS resolution failed (status $DNS_STATUS).")
+    elif [[ "$DNS_TIME" != "N/A" ]] && (( DNS_TIME > 100 )); then
+        FINDINGS+=("Slow DNS: ${DNS_TIME} ms (> 100 ms).")
+    fi
+    if ! grep -q 'bytes from' <<< "$MTU_OUTPUT"; then
+        FINDINGS+=("1500-byte MTU probe failed: possible MTU problem or ICMP filtering.")
+    fi
+    if ((${#FINDINGS[@]} == 0)); then
+        echo "No bottleneck detected by these tests."
+    else
+        printf '* %s\n' "${FINDINGS[@]}"
+    fi
+    echo
+    echo "5. HOW TO INTERPRET"
     echo "------------------------------"
     echo "- Packet loss across multiple targets may indicate a local or upstream issue."
     echo "- Loss to only one target may be destination-specific or ICMP filtering."
@@ -150,7 +173,7 @@ INTERFACE_MTU=$(ip -o link show dev "$INTERFACE" |
     echo "- Check gateway, routing, firewall and interface errors if problems persist."
 
     echo
-    echo "5. SUMMARY"
+    echo "6. SUMMARY"
     echo "----------"
     echo "Interface: $INTERFACE"
     echo "Interface MTU: $INTERFACE_MTU bytes"

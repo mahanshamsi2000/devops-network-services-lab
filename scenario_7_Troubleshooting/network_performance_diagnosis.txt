@@ -1,9 +1,9 @@
 NETWORK PERFORMANCE DIAGNOSIS
 ==============================
-Date: 2026-12-27 18:21:55
+Date: 2026-12-27 21:06:02
 Interface: ens33
 Route: 8.8.8.8 via 192.0.2.2 dev ens33 src 192.0.2.138 uid 1000
-    cache
+cache
 Interface MTU: 1500 bytes
 
 1. LATENCY AND PACKET LOSS
@@ -11,24 +11,24 @@ Interface MTU: 1500 bytes
 
 Target: 1.1.1.1
 Packet loss: 0%
-Average latency: 1.393 ms
+Average latency: 4.674 ms
 Assessment: No packet loss detected.
 
 Target: 8.8.8.8
 Packet loss: 0%
-Average latency: 3.212 ms
+Average latency: 4.261 ms
 Assessment: No packet loss detected.
 
 Target: 9.9.9.9
 Packet loss: 0%
-Average latency: 2.577 ms
+Average latency: 10.453 ms
 Assessment: No packet loss detected.
 
 2. DNS RESOLUTION TIME
 ----------------------
 Domain: example.com
 DNS status: NOERROR
-DNS query time: 121 ms
+DNS query time: 129 ms
 
 3. MTU CHECK
 ------------
@@ -38,7 +38,11 @@ Testing 1472-byte IPv4 ICMP payload to 8.8.8.8
 Result: 1472-byte payload succeeded.
 Path supports at least 1500 bytes with standard IPv4 headers.
 
-4. POSSIBLE BOTTLENECK ANALYSIS
+4. IDENTIFIED BOTTLENECKS
+-------------------------
+* Slow DNS: 129 ms (> 100 ms).
+
+5. HOW TO INTERPRET
 ------------------------------
 - Packet loss across multiple targets may indicate a local or upstream issue.
 - Loss to only one target may be destination-specific or ICMP filtering.
@@ -47,14 +51,14 @@ Path supports at least 1500 bytes with standard IPv4 headers.
 - MTU probe failure alone does not prove an MTU problem.
 - Check gateway, routing, firewall and interface errors if problems persist.
 
-5. SUMMARY
+6. SUMMARY
 ----------
 Interface: ens33
 Interface MTU: 1500 bytes
 Latency targets tested: 3
 DNS domain: example.com
 DNS status: NOERROR
-DNS query time: 121 ms
+DNS query time: 129 ms
 MTU destination: 8.8.8.8
 
 Diagnosis is indicative, not definitive.

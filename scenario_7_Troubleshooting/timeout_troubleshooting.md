@@ -33,6 +33,16 @@ An administrator cannot connect to a remote server because the SSH connection ti
    - Diagnostic: dig SERVER_NAME
    - Solution: Correct DNS records or resolver settings.
 
+8. Cloud firewall / security group drops the traffic:
+   - Diagnostic: nc -zv -w 5 SERVER_IP 22, then review the provider's inbound rules
+   - Solution: Allow the SSH port from your source address.
+
+9. Client IP banned (for example by fail2ban):
+   - Diagnostic: sudo fail2ban-client status sshd (from the server console)
+   - Solution: sudo fail2ban-client set sshd unbanip CLIENT_IP
+
+Note: a stopped SSH service on a reachable host usually gives "Connection refused", not a timeout.
+
 ## Diagnostic Sequence
 
 1. Verify hostname and IP.
@@ -61,3 +71,7 @@ The companion timeout_test.sh script starts a temporary local TCP server that ac
 - Keep SSH updated.
 - Do not disable firewall protection to troubleshoot.
 - Never include passwords or private keys in reports.
+
+## Two Kinds of Timeout Simulated
+- Banner exchange timeout: TCP connects, but the server never sends its SSH banner.
+- TCP connect timeout: a firewall silently drops the packets (temporary iptables rule).

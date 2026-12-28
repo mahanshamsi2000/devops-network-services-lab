@@ -2,7 +2,8 @@
 set -Eeuo pipefail
 
 PORT=22222
-LOG_FILE="scenario_7_Troubleshooting/timeout_test.log"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOG_FILE="${SCRIPT_DIR}/timeout_test.log"
 
 for cmd in python3 ssh timeout ss; do
     command -v "$cmd" >/dev/null 2>&1 || {
@@ -68,3 +69,21 @@ fi
 echo "Detailed output: $LOG_FILE"
 echo
 tail -n 8 "$LOG_FILE"
+
+echo
+echo "===== TEST 2: firewall drops packets (TCP connect timeout) ====="
+# Temporary DROP rule on loopback only; removed right after the test (or on exit).
+RULE=(INPUT -i lo -p tcp --dport 22223 -j DROP)
+sudo iptables -I "${RULE[@]}"
+trap 'sudo iptables -D "${RULE[@]}" 2>/dev/null || true; cleanup' EXIT
+OUT=$(ssh -o BatchMode=yes -o ConnectTimeout=5 -p 22223 testuser@127.0.0.1 true 2>&1) && RC=0 || RC=$?
+sudo iptables -D "${RULE[@]}"
+trap cleanup EXIT
+echo "$OUT"
+echo "SSH exit code: $RC"
+if grep -q "port 22223: Connection timed out" <<< "$OUT"; then
+    echo "PASS: dropped packets cause a TCP connect timeout."
+else
+    echo "FAIL: unexpected result (see message above)."
+    exit 1
+fi

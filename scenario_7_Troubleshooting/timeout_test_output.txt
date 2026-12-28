@@ -1,0 +1,21 @@
+Starting temporary TCP server on 127.0.0.1:22222 ...
+Testing SSH handshake timeout...
+
+===== TEST RESULT =====
+SSH exit code: 124
+PASS: SSH operation was stopped by the 5-second timeout.
+Detailed output: /home/user/Shamsi_network_02/scenario_7_Troubleshooting/timeout_test.log
+
+debug1: identity file /home/user/.ssh/id_ed25519-cert type -1
+debug1: identity file /home/user/.ssh/id_ed25519_sk type -1
+debug1: identity file /home/user/.ssh/id_ed25519_sk-cert type -1
+debug1: identity file /home/user/.ssh/id_xmss type -1
+debug1: identity file /home/user/.ssh/id_xmss-cert type -1
+debug1: identity file /home/user/.ssh/id_dsa type -1
+debug1: identity file /home/user/.ssh/id_dsa-cert type -1
+debug1: Local version string SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.18
+
+===== TEST 2: firewall drops packets (TCP connect timeout) =====
+ssh: connect to host 127.0.0.1 port 22223: Connection timed out
+SSH exit code: 255
+PASS: dropped packets cause a TCP connect timeout.
