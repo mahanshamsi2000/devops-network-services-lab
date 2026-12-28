@@ -1,0 +1,29 @@
+DNS analysis report
+Generated:        2026-12-27 20:03:35
+Local resolver:   127.0.0.53  (127.0.0.53 = systemd-resolved stub)
+Upstream servers: 192.0.2.2
+
+DOMAIN                  TTL   1st(ms)   2nd(ms)  #IPs  IPs (first 3)
+-------------------- ------ --------- --------- -----  -------------
+google.com                5         7         0     6  142.251.13.100,142.251.13.101,142.251.13.113
+github.com                5       135         0     1  20.250.119.67
+stackoverflow.com         5         1         0     1  198.252.206.1
+linkedin.com              5         7         0     1  130.211.32.14
+
+DNS servers involved (resolver that answered / authoritative name servers):
+  google.com           answered by 127.0.0.53#53(127.0.0.53) authoritative NS: ns4.google.com.,ns1.google.com.
+  github.com           answered by 127.0.0.53#53(127.0.0.53) authoritative NS: dns1.p08.nsone.net.,dns2.p08.nsone.net.
+  stackoverflow.com    answered by 127.0.0.53#53(127.0.0.53) authoritative NS: damian.ns.cloudflare.com.,sureena.ns.cloudflare.com.
+  linkedin.com         answered by 127.0.0.53#53(127.0.0.53) authoritative NS: dns1.p09.nsone.net.,dns2.p09.nsone.net.
+
+Summary: 4/4 domains resolved.
+WARNING: every TTL is <= 10s. Large sites normally publish TTLs of minutes.
+         The resolver or network on this path is probably rewriting TTLs
+         (also seen in Q4.1, where AAAA queries on port 53 were filtered).
+
+How to read this:
+  TTL      seconds a resolver may cache the answer (counts down on cached answers).
+  1st/2nd  response time of the first query versus the repeated one; a much lower
+           second value means the answer came from the resolver's cache.
+  #IPs     several A records = DNS round-robin / load balancing across servers.
+  SERVER   the resolver that answered; NS = servers that own the zone's data.
