@@ -142,3 +142,14 @@ Q1.4 evidence-linked best practices, Q5.1 key comparison and `~/.ssh/config` pat
 - **Why:** Avoids the "serve the current directory" pitfall seen in Q1.3, produces a real 500 for Q3.2 (public APIs never return one), and shows how Host-header virtual hosts are chosen.
 - **Also learned:** a leftover background server from an earlier test kept port 8080 busy and the new one exited; the guide output must come from a fresh server, so stale processes are checked before every regeneration.
 - **Instructor-facing:** yes
+
+## Scenario 4 - DNS
+
+### [Q4.1] Diagnosing a filtered DNS path and working around it
+- **What:** AAAA queries returned `NOERROR` with zero answers on every resolver, even `8.8.8.8` (reply had the `aa` flag and no EDNS). Diagnosed with `dig` header output, then fetched real AAAA records over DNS-over-HTTPS and documented the anomaly in `dns_records_explained.md`.
+- **Why:** Shows troubleshooting instead of pasting empty output; honest about what was proven versus suspected.
+- **Mistake caught:** a guard in my own command did not stop the shell and a wrong claim ("fetched via 8.8.8.8") reached the repo; it was found by re-reading the output and fixed in a follow-up commit.
+- **Instructor-facing:** yes
+
+### [Extras] Earlier DNS lab kept
+- **What:** a working Bind zone for `devops.test` with an automated test script was moved to `extras/dns_lab_devops_test/` because the exercise requires `example.local`.
