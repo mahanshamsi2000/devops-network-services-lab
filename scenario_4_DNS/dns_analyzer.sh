@@ -8,7 +8,7 @@
 # Output:  terminal + dns_analysis_report.txt (next to this script)
 # Needs:   bash, dig (package dnsutils), awk, paste
 #
-# Each domain is queried twice: the first answer shows the uncached time, the
+# Each domain is queried twice: the first answer is usually the uncached time (not guaranteed: an earlier run may have cached it), the
 # second one usually comes from the resolver's cache and is much faster.
 #==============================================================================
 set -euo pipefail

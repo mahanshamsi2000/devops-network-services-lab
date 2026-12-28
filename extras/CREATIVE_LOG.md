@@ -153,3 +153,8 @@ Q1.4 evidence-linked best practices, Q5.1 key comparison and `~/.ssh/config` pat
 
 ### [Extras] Earlier DNS lab kept
 - **What:** a working Bind zone for `devops.test` with an automated test script was moved to `extras/dns_lab_devops_test/` because the exercise requires `example.local`.
+
+### [Q4.2/Q4.3] Evidence-based statements
+- **What:** Verified the short-TTL anomaly by querying the upstream resolver directly (TTL 5 even without the local cache, while the same name had TTL 300 over DoH). Noticed that a "first" query can already be cached (1 ms) and softened the script comment. CDN document uses real headers from three sites, including a Cloudflare-fronted URL that answered 403 to HEAD, reported as is.
+- **Why:** Claims in the documents match what was measured, and uncertainty is labelled as interpretation.
+- **Instructor-facing:** yes
